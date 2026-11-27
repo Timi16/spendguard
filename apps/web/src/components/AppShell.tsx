@@ -6,7 +6,7 @@ import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from "react
 
 import { useVaultAddress, useVaultState } from "../hooks/queries";
 import { short } from "../lib/format";
-import { useWallet, useWrongNetwork } from "../wallet/context";
+import { useWallet } from "../wallet/context";
 import { Icon, type IconName } from "./Icon";
 import { Logo } from "./Logo";
 import { Notice, Spinner } from "./ui";
@@ -104,8 +104,7 @@ function Centered({ children }: { children: ReactNode }) {
 }
 
 export default function AppShell() {
-  const { address, restoring } = useWallet();
-  const wrongNetwork = useWrongNetwork();
+  const { address, restoring, problem, walletName, connect, recheckNetwork } = useWallet();
   const location = useLocation();
   const onCreate = location.pathname.startsWith("/app/create");
   const vaultQuery = useVaultAddress(address);
@@ -119,13 +118,37 @@ export default function AppShell() {
   if (restoring) return <Centered><Spinner label="Checking for a connected wallet…" /></Centered>;
   if (!address) return <Navigate to="/" replace />;
 
-  if (wrongNetwork) {
+  if (problem === "mainnet-only") {
     return (
       <Frame owner={address}>
         <Centered>
           <Notice tone="bad">
-            <strong>Your wallet is not on Testnet</strong>
-            SpendGuard runs on Stellar Testnet only. Switch your wallet to Testnet, then reload this page. Nothing will be signed until then.
+            <strong>{walletName ?? "This wallet"} can't be used on Testnet</strong>
+            Its Stellar support only works on Stellar mainnet, and SpendGuard runs on Stellar Testnet, so it
+            can't sign anything here. Connect a wallet that supports Testnet instead: Varial (formerly Freighter), xBull,
+            LOBSTR or Hana, or Albedo, which works in the browser with nothing to install.
+            <div><button type="button" className="btn sm primary" onClick={() => void connect()}>Choose another wallet</button></div>
+          </Notice>
+        </Centered>
+      </Frame>
+    );
+  }
+
+  if (problem === "wrong-network") {
+    return (
+      <Frame owner={address}>
+        <Centered>
+          <Notice tone="warn">
+            <strong>Switch {walletName ?? "your wallet"} to Testnet</strong>
+            SpendGuard runs on Stellar Testnet, and {walletName ?? "your wallet"} is set to another network. Stellar
+            wallets don't let a website change this for you. Open {walletName ?? "your wallet"}, open its network
+            menu and choose Testnet. This page carries on by itself as soon as you switch. Nothing will be signed
+            until then.
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+              <Spinner label="Waiting for Testnet…" />
+              <button type="button" className="btn sm" onClick={recheckNetwork}>Check now</button>
+              <button type="button" className="btn sm ghost" onClick={() => void connect()}>Use another wallet</button>
+            </div>
           </Notice>
         </Centered>
       </Frame>
