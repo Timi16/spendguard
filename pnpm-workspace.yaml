@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+
+# Optional native speed-ups pulled in by wallet libraries. The app does not
+# need them, so their build scripts are not run.
+ignoredBuiltDependencies:
+  - "@reown/appkit"
+  - bufferutil
+  - secp256k1
+  - utf-8-validate
