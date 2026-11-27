@@ -1,0 +1,15 @@
+{
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "factory": "CAAV34GXRIMDYUGDRC5XEOPE4TESGCXU2OLDOIDLFEE2KGO52VWPUKBX",
+  "factoryWasmHash": "c4834ba1fc669fc6c4144e2b6748b6ca987b3ac0922bc9c0c4315afcab507f8c",
+  "walletWasmHash": "fa8dc0630d7cbbd524dca258d655c83a90801f2e83b68bd516e79102ae44f720",
+  "usdcSac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "usdcAsset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+  "deployer": "GAEV3CFBXMVNYTBQQ3HHX2LZ42WMDXF67SUOUXRAJXGSRFO4V6XSEI25",
+  "deployedAtLedger": 5951649,
+  "deployedAt": "2026-11-27T12:18:10Z",
+  "sorobanSdk": "30.0.0",
+  "stellarCli": "30.0.1"
+}
