@@ -11,7 +11,7 @@ import type { Call } from "../lib/chain";
 import { fetchVaultState } from "../lib/chain";
 import { errorName } from "../lib/errors";
 import { addJournal } from "../lib/journal";
-import { runCall, runClassic, type TxOutcome, type TxPhase } from "../lib/tx";
+import { recheckOutcome, runCall, runClassic, type TxOutcome, type TxPhase } from "../lib/tx";
 import { useWallet } from "../wallet/context";
 import { keys } from "./queries";
 
@@ -36,20 +36,34 @@ export interface RunExtras {
 
 const IDLE: TxView = { step: null, outcome: null, hash: null, verified: null };
 
+export type Tx = ReturnType<typeof useTx>;
+
 export function useTx() {
   const { address, sign } = useWallet();
   const queryClient = useQueryClient();
   const [view, setView] = useState<TxView>(IDLE);
   const busy = useRef(false);
+  /** Rejects the wait for the wallet. A signature that arrives later is dropped. */
+  const abort = useRef<(() => void) | null>(null);
 
   const run = useCallback(
     async (what: Call | xdr.Operation[], extras: RunExtras = {}): Promise<TxOutcome | null> => {
       if (!address || busy.current) return null;
       busy.current = true;
       setView({ ...IDLE, step: "simulating" });
+      // The person can stop waiting for the wallet. From then on the signature
+      // is ignored, so approving late in the wallet can never send anything.
+      let aborted = false;
+      const stopped = new Promise<never>((_, reject) => {
+        abort.current = () => {
+          aborted = true;
+          reject(new Error("Cancelled in SpendGuard"));
+        };
+      });
+      stopped.catch(() => {}); // Not a failure when nobody is waiting on it.
       const opts = {
         source: address,
-        sign,
+        sign: (xdrText: string) => (aborted ? stopped : Promise.race([stopped, sign(xdrText)])),
         onPhase: (phase: TxPhase) => setView((v) => ({ ...v, step: phase })),
         onSubmitted: (hash: string) => {
           setView((v) => ({ ...v, hash }));
@@ -89,6 +103,8 @@ export function useTx() {
         });
       }
 
+      abort.current = null;
+
       let verified: boolean | null = null;
       if (outcome.kind === "confirmed" && extras.vault && extras.verify) {
         setView((v) => ({ ...v, step: "verifying", outcome }));
@@ -122,6 +138,22 @@ export function useTx() {
   );
 
   const reset = useCallback(() => setView(IDLE), []);
+
+  /** Stops before anything is sent. Does nothing once the transaction is on its way. */
+  const cancel = useCallback(() => abort.current?.(), []);
+
+  /** Asks the ledger again after an unknown outcome. */
+  const recheck = useCallback(async () => {
+    if (!view.hash || busy.current) return;
+    busy.current = true;
+    const hash = view.hash;
+    setView((v) => ({ ...v, step: "confirming", outcome: null }));
+    const outcome = await recheckOutcome(hash);
+    setView({ step: "done", outcome, hash, verified: null });
+    busy.current = false;
+    for (const key of ["state", "history", "signer", "vault"]) void queryClient.invalidateQueries({ queryKey: [key] });
+  }, [view.hash, queryClient]);
+
   const active = view.step !== null && view.step !== "done";
-  return { view, run, reset, active };
+  return { view, run, reset, cancel, recheck, active };
 }
