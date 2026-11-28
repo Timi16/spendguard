@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpendGuard redesign</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Mono:wght@500&family=DM+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="flows.css?3">
+<style>
+/* Layout: colour-blocked bands. One character (the guard) and one playable gate carry the page; everything else stays short. */
+:root{--paper:#fff6e9;--ink:#16110c;--mute:#5b4f43;--white:#fff;--cobalt:#2b4bff;--sky:#c3d0ff;--lime:#c9f04f;--pink:#ffb0d6;--tomato:#ff6a4d;--lilac:#dfd0ff;
+--display:"Bricolage Grotesque",system-ui,sans-serif;--sans:"DM Sans",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,monospace;--b:2.5px solid var(--ink);--sh:5px 5px 0 var(--ink)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--sans)}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.025em;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(34px,4.3vw,52px)}h2{font-size:clamp(25px,2.6vw,34px)}h3{font-size:20px;letter-spacing:-.015em}
+a{color:inherit}button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 28px}
+.m{color:var(--mute)}.s{font-size:14px;line-height:1.45}.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.sp{justify-content:space-between}
+.card{background:var(--white);border:var(--b);border-radius:20px;box-shadow:var(--sh)}
+.pad{padding:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border:var(--b);border-radius:14px;background:var(--white);font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn.p{background:var(--cobalt);color:#fff}.btn.sm{min-height:38px;padding:0 14px;font-size:14px;border-radius:11px;box-shadow:3px 3px 0 var(--ink)}.btn.q{box-shadow:none;background:none;border-color:transparent}
+.btn[disabled]{background:#e7dccd;color:#857a6e;box-shadow:none;cursor:not-allowed;transform:none}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border:2px solid var(--ink);border-radius:99px;background:var(--white);font-weight:600;font-size:13px;white-space:nowrap}
+.lime{background:var(--lime)}.sky{background:var(--sky)}.pink{background:var(--pink)}.lilac{background:var(--lilac)}.tomato{background:var(--tomato)}.cobalt{background:var(--cobalt);color:#fff}
+.shape{position:absolute;pointer-events:none}.shape path,.shape circle,.shape polygon,.shape rect{stroke:var(--ink);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.brand{display:inline-flex;align-items:center;gap:10px;font:800 21px/1 var(--display);letter-spacing:-.03em;text-decoration:none}
+section{position:relative}
+.stick{pointer-events:auto;cursor:grab;touch-action:none;z-index:1}.stick:active{cursor:grabbing}.heroT{position:relative;z-index:2;pointer-events:none}.heroT .row{pointer-events:auto}.heroT h1,.heroT p{user-select:none}
+.demo{cursor:pointer;min-height:30px;font-size:13px}.demo:hover{background:var(--lime)}
+.stamp{position:absolute;right:24px;top:74px;padding:3px 12px;border:4px solid #c2240a;border-radius:9px;color:#c2240a;font:800 21px/1.2 var(--display);letter-spacing:.02em;text-transform:uppercase;transform:rotate(-9deg);opacity:0;background:#fff;pointer-events:none}.stamp.ok{border-color:#1d7a3c;color:#1d7a3c}
+/* landing */
+.top{background:var(--white);border-bottom:var(--b);position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:66px;gap:20px}
+.top nav{display:flex;gap:26px;font-weight:600;font-size:15px}.top nav a{text-decoration:none;padding:6px 0}.top nav a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.hero{background:var(--sky);border-bottom:var(--b);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1fr 430px;gap:56px;align-items:center;padding-top:64px;padding-bottom:76px;position:relative}
+.hero p{font-size:18px;max-width:430px;margin:18px 0 26px}
+.gate{position:relative;z-index:2}
+.gate-top{display:flex;align-items:flex-end;justify-content:flex-end;gap:20px;padding:0 10px;margin-bottom:-4px}
+.gate .bubble{position:relative;background:var(--white);border:var(--b);border-radius:16px;padding:9px 15px;font-weight:700;font-size:15px;margin-bottom:42px;max-width:235px}
+.gate .bubble:after{content:"";position:absolute;right:-10px;bottom:14px;width:16px;height:16px;background:var(--white);border-right:var(--b);border-top:var(--b);transform:rotate(45deg)}
+.amt{font:800 46px/1 var(--display);letter-spacing:-.035em}.amt small{font:600 15px/1 var(--sans);letter-spacing:0;color:var(--mute)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;border:var(--b);border-radius:99px;background:linear-gradient(90deg,var(--lime) var(--safe,50%),#fff var(--safe,50%));margin:16px 0 8px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;border:var(--b);background:var(--cobalt);box-shadow:2px 2px 0 var(--ink);cursor:grab}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:var(--b);background:var(--cobalt);cursor:grab}
+.seg{display:inline-flex;border:var(--b);border-radius:12px;overflow:hidden;background:var(--white)}.seg button{border:0;background:none;padding:8px 14px;min-height:40px;font-weight:600;font-size:14px;cursor:pointer}.seg button+button{border-left:var(--b)}.seg button[aria-pressed=true]{background:var(--lime)}
+.verdict{display:flex;align-items:center;gap:12px;margin:18px -22px -22px;padding:15px 22px;border-top:var(--b);border-radius:0 0 17px 17px;font-weight:700;transition:background .2s}
+.band{padding:76px 0}.band>.wrap>h2{max-width:600px;margin-bottom:28px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.rule{padding:0;overflow:hidden;display:flex;flex-direction:column}.rule .art{height:158px;border-bottom:var(--b);position:relative;overflow:hidden}.rule .art svg{position:absolute;inset:0;width:100%;height:100%}.svgt{font-family:var(--display);font-weight:800;fill:var(--ink);stroke:none}.rule .tx{padding:18px 20px 22px}.rule p{margin-top:5px;color:var(--mute)}
+.wait{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}.wait>div{padding:20px 22px;display:flex;gap:16px;align-items:center}.wait>div+div{border-left:var(--b)}
+.n{flex:none;width:40px;height:40px;border:var(--b);border-radius:50%;display:grid;place-items:center;font:800 18px/1 var(--display)}.wait .n{background:#fff}
+.step{display:flex;gap:16px;align-items:flex-start}.step p{color:var(--mute);margin-top:3px}
+.bars{display:flex;flex-direction:column;gap:22px}.bar{height:54px;border:var(--b);border-radius:14px;background:var(--white);overflow:hidden;display:flex;margin-top:8px}.bar i{display:block;height:100%;border-right:var(--b);background:var(--tomato)}.bar i.full{border:0;width:100%}
+details{border-bottom:var(--b)}details:last-child{border:0}summary{list-style:none;cursor:pointer;padding:16px 20px;font-weight:700;display:flex;justify-content:space-between;gap:16px}summary::-webkit-details-marker{display:none}summary:after{content:"+";font:800 22px/1 var(--display)}details[open] summary:after{content:"–"}details p{padding:0 20px 18px;color:var(--mute);max-width:60ch}
+.cta{overflow:hidden;padding:54px 44px;display:flex;align-items:center;justify-content:space-between;gap:30px;position:relative}
+footer{border-top:var(--b);background:var(--white);padding:30px 0 34px}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 22px;font-weight:600;font-size:14px}
+/* app */
+.shell:not([hidden]){display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start}
+.side{position:sticky;top:0;height:100vh;background:var(--white);border-right:var(--b);padding:24px 18px 18px;display:flex;flex-direction:column;gap:30px;overflow:auto}
+.side .brand{padding:0 8px}
+.tabs{display:flex;flex-direction:column;gap:8px}.tabs a{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border:2.5px solid transparent;border-radius:14px;text-decoration:none;font-weight:600;transition:transform .12s}.tabs a:hover{background:var(--paper);transform:translateX(3px)}.tabs a.on{background:var(--lime);border-color:var(--ink);box-shadow:4px 4px 0 var(--ink);transform:none}
+.sidefoot{margin-top:auto;display:flex;flex-direction:column;gap:14px}
+.left{display:flex;align-items:flex-end;gap:10px;background:var(--sky);border:var(--b);border-radius:16px;padding:12px 14px 0;overflow:hidden}.left svg{margin-bottom:-6px;flex:none}.left div{padding-bottom:14px}.left b{display:block;font:800 22px/1.1 var(--display);letter-spacing:-.02em}
+#home .left{display:none}
+.who{border-top:var(--b);margin:0 -18px;padding:14px 18px 0}
+.app-top{display:none;background:var(--white);border-bottom:var(--b)}.app-top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:62px}
+.app{padding:34px 0 70px}.shell .wrap{max-width:1060px}.app .wrap{display:flex;flex-direction:column;gap:22px}.app h1{font-size:30px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hm{display:grid;grid-template-columns:1.35fr 1fr;gap:22px}.spend{position:relative;overflow:hidden;min-height:290px;padding:26px 28px;display:flex;flex-direction:column;justify-content:space-between}
+.huge{font:800 60px/1 var(--display);letter-spacing:-.04em}.huge small{font:600 18px/1 var(--sans);letter-spacing:0}
+.meter{height:20px;border:var(--b);border-radius:99px;background:#fff;overflow:hidden}.meter i{display:block;height:100%;background:var(--ink)}
+.rl{display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden}.rl>div{padding:15px 20px}.rl>div+div{border-left:var(--b)}.rl b{display:block;font:800 22px/1.25 var(--display);letter-spacing:-.02em}
+.list{overflow:hidden}.li{display:grid;grid-template-columns:42px 1fr auto auto;gap:15px;align-items:center;padding:13px 20px;border-top:2px solid #eadfce}.li:first-child{border:0}.li .ico{width:42px;height:42px;border:2.5px solid var(--ink);border-radius:13px;display:grid;place-items:center}.li b{display:block;line-height:1.25}.li .a{font-weight:700;text-align:right}.li .st{min-width:104px;text-align:right}
+.day{padding:9px 20px;background:var(--lilac);border-block:var(--b);font-weight:700;font-size:14px;display:flex;justify-content:space-between}.day:first-child{border-top:0}
+.day+.li{border:0}
+.fld{display:block;font-weight:700;font-size:15px;margin-bottom:7px}.in{width:100%;min-height:52px;padding:0 16px;border:var(--b);border-radius:13px;background:#fff;font-weight:500}.in.big{font:800 40px/1 var(--display);min-height:78px;letter-spacing:-.03em}
+.send{display:grid;grid-template-columns:1.2fr .9fr;gap:22px;align-items:start}
+.check{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:2px dashed #dccfbc;font-weight:600}.check:first-of-type{border:0}.check span.v{margin-left:auto;font-weight:500}
+.dot{width:26px;height:26px;flex:none;border:2.5px solid var(--ink);border-radius:50%;display:grid;place-items:center}.dot svg{width:13px;height:13px;stroke-width:3.4}
+.guardbox{position:relative;height:150px;border-bottom:var(--b);border-radius:17px 17px 0 0;overflow:hidden}
+.tog{width:56px;height:32px;border:var(--b);border-radius:99px;background:var(--lime);position:relative;flex:none}.tog i{position:absolute;right:3px;top:2.5px;width:22px;height:22px;border-radius:50%;background:var(--ink)}
+.pre{text-align:left;cursor:pointer;padding:18px;font-weight:500}.pre b{display:block;font:800 24px/1.2 var(--display)}.pre[aria-pressed=true]{background:var(--lime)}
+.bot{display:none}
+.phone-only{display:none}
+.screen[hidden]{display:none}
+#sw{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;display:flex;background:#16110c;border-radius:99px;padding:5px;gap:2px;max-width:calc(100vw - 20px);overflow:auto}#sw button{border:0;background:none;color:#fff;font-weight:600;font-size:13px;padding:8px 13px;border-radius:99px;cursor:pointer}#sw button[aria-pressed=true]{background:#fff;color:#16110c}
+@keyframes bob{50%{transform:translateY(-6px)}}@keyframes no{20%,60%{transform:translateX(-5px) rotate(-3deg)}40%,80%{transform:translateX(5px) rotate(3deg)}}@keyframes turn{to{transform:rotate(360deg)}}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.bob{animation:bob 3.2s ease-in-out infinite}.shake{animation:no .45s}.turn{animation:turn 26s linear infinite;transform-origin:center;transform-box:fill-box}.eyes{animation:blink 4.2s infinite;transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:1120px){.hm,.send{grid-template-columns:1fr}.hm .spend+.spend{min-height:0;gap:20px}}
+@media(max-height:640px) and (min-width:861px){.left{display:none}}
+@media(max-width:860px){.wrap{padding:0 16px}.top nav{display:none}.hero .wrap{grid-template-columns:1fr;gap:38px;padding-top:40px;padding-bottom:54px}.hide-m{display:none!important}.band{padding:52px 0}.g3,.g2,.wait,.hm,.send{grid-template-columns:1fr}.wait>div+div{border-left:0;border-top:var(--b)}.cta{padding:34px 24px;flex-direction:column;align-items:flex-start}.rl{grid-template-columns:1fr 1fr}.rl>div:nth-child(3){border-left:0}.rl>div:nth-child(n+3){border-top:var(--b)}
+.shell:not([hidden]){display:block}.side{display:none}.app-top{display:block}.app{padding:22px 0 150px}.bot{display:flex;position:fixed;left:0;right:0;bottom:56px;z-index:30;background:#fff;border-top:var(--b);border-bottom:var(--b)}.bot a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0;font-size:12px;font-weight:600;text-decoration:none}.bot a.on{background:var(--lime)}
+.li{grid-template-columns:42px 1fr auto;padding:13px 14px}.li .st{display:none}.li .phone-only{display:inline}.huge{font-size:50px}.spend{min-height:262px;padding:22px}.spend .huge{margin-top:26px!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="mark" viewBox="0 0 32 32"><path d="M16 2.5 28 7v9c0 7-5 11.500-12 14C9 27.500 4 23 4 16V7z" fill="#2b4bff" stroke="#16110c" stroke-width="2.500" stroke-linejoin="round"/><circle cx="11.800" cy="13.500" r="2.200" fill="#fff"/><circle cx="20.200" cy="13.500" r="2.200" fill="#fff"/><path d="M11.500 20.500h9" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></symbol>
+<symbol id="g-ok" viewBox="0 0 130 150"><path d="M22 92c-12 4-16 16-10 24M108 92c10-6 13-20 8-32" fill="none" stroke="#16110c" stroke-width="7" stroke-linecap="round"/><path d="M50 128v16M80 128v16M42 146h14M74 146h14" stroke="#16110c" stroke-width="7" stroke-linecap="round"/><path d="M65 8 112 26v40c0 32-19 53-47 66-28-13-47-34-47-66V26z" fill="#2b4bff" stroke="#16110c" stroke-width="4.500" stroke-linejoin="round"/><path d="M65 8v124c-28-13-47-34-47-66V26z" fill="#fff" opacity=".13"/><g class="eyes"><circle cx="47" cy="59" r="12" fill="#fff" stroke="#16110c" stroke-width="3.500"/><circle cx="83" cy="59" r="12" fill="#fff" stroke="#16110c" stroke-width="3.500"/><circle cx="49" cy="60" r="5" fill="#16110c"/><circle cx="81" cy="60" r="5" fill="#16110c"/></g><path d="M49 85c9 10 23 10 32 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="117" cy="53" r="9" fill="#c9f04f" stroke="#16110c" stroke-width="3.500"/><path d="m113 53 3 3 5-6" fill="none" stroke="#16110c" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="g-no" viewBox="0 0 130 150"><path d="M22 92c-12 4-16 16-10 24M106 92c10-4 13-12 10-24" fill="none" stroke="#16110c" stroke-width="7" stroke-linecap="round"/><path d="M50 128v16M80 128v16M42 146h14M74 146h14" stroke="#16110c" stroke-width="7" stroke-linecap="round"/><path d="M65 8 112 26v40c0 32-19 53-47 66-28-13-47-34-47-66V26z" fill="#2b4bff" stroke="#16110c" stroke-width="4.500" stroke-linejoin="round"/><path d="M65 8v124c-28-13-47-34-47-66V26z" fill="#fff" opacity=".13"/><circle cx="47" cy="61" r="12" fill="#fff" stroke="#16110c" stroke-width="3.500"/><circle cx="83" cy="61" r="12" fill="#fff" stroke="#16110c" stroke-width="3.500"/><circle cx="49" cy="62" r="5" fill="#16110c"/><circle cx="81" cy="62" r="5" fill="#16110c"/><path d="m33 44 24 8M97 44l-24 8" stroke="#16110c" stroke-width="6" stroke-linecap="round"/><path d="M52 92h26" stroke="#fff" stroke-width="5" stroke-linecap="round"/><polygon points="108,38 120,38 128,46 128,58 120,66 108,66 100,58 100,46" fill="#ff6a4d" stroke="#16110c" stroke-width="3.500" stroke-linejoin="round"/><path d="M107 52h14" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<!-- ============ LANDING ============ -->
+<div class="screen" id="landing">
+<header class="top"><div class="wrap"><a class="brand" href="#landing"><svg width="32" height="32"><use href="#mark"/></svg>spendguard</a><nav aria-label="Site"><a href="#rules-s">Rules</a><a href="#how-s">How it works</a><a href="#faq-s">FAQ</a></nav><a class="btn p sm" href="#home">Open app</a></div></header>
+
+<section class="hero"><div class="wrap">
+<svg class="shape hide-m stick" style="left:-92px;bottom:-66px" width="190" height="190" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ff6a4d"/><circle cx="50" cy="50" r="22" fill="#c3d0ff"/></svg>
+<svg class="shape hide-m stick" style="left:44%;top:40px" width="86" height="86" viewBox="0 0 100 100"><g><polygon data-burst="12" fill="#c9f04f"/></g></svg>
+<svg class="shape hide-m stick" style="right:-70px;top:34px" width="120" height="120" viewBox="0 0 100 100"><path d="M4 96V4c50 0 92 42 92 92z" fill="#ffb0d6"/></svg>
+<svg class="shape hide-m stick" style="left:38%;bottom:34px" width="120" height="34" viewBox="0 0 120 34"><path d="M5 17q14-26 27.500 0t27.500 0 27.500 0 27.500 0" fill="none" style="stroke-width:5;stroke-linecap:round"/></svg>
+<div class="heroT"><h1>The wallet that knows when to say no.</h1><p>Set your limits once. Every USDC payment has to pass them, even one made with a stolen key.</p><div class="row"><a class="btn p" href="#create">Connect wallet</a><a class="btn" href="#rules-s">See the rules</a></div><p class="s" style="margin:18px 0 0">Free to try with test USDC on Stellar.</p></div>
+<div class="gate" id="gate"><div class="gate-top"><div class="bubble" id="g-say" aria-live="polite">Looks fine. Go ahead.</div><svg id="g-fig" width="118" height="136" viewBox="0 0 130 150" style="overflow:visible" role="img" aria-label="The SpendGuard guard"><g id="rig">
+<path d="M50 128v16M80 128v16M42 146h14M74 146h14" stroke="#16110c" stroke-width="7" stroke-linecap="round"/>
+<path id="r-armL" d="M22 92c-12 4-16 16-10 24" fill="none" stroke="#16110c" stroke-width="7" stroke-linecap="round"/>
+<path d="M65 8 112 26v40c0 32-19 53-47 66-28-13-47-34-47-66V26z" fill="#2b4bff" stroke="#16110c" stroke-width="4.500" stroke-linejoin="round"/><path d="M65 8v124c-28-13-47-34-47-66V26z" fill="#fff" opacity=".13"/>
+<g class="eyes"><circle cx="47" cy="60" r="12" fill="#fff" stroke="#16110c" stroke-width="3.500"/><circle cx="83" cy="60" r="12" fill="#fff" stroke="#16110c" stroke-width="3.500"/><g id="r-pup"><circle cx="47" cy="60" r="5" fill="#16110c"/><circle cx="83" cy="60" r="5" fill="#16110c"/></g></g>
+<g id="r-brow" opacity="0" stroke="#16110c" stroke-width="6" stroke-linecap="round"><path d="m33 43 24 8"/><path d="m97 43-24 8"/></g>
+<g id="r-armR"><path d="M106 92c10-4 13-14 10-28" fill="none" stroke="#16110c" stroke-width="7" stroke-linecap="round"/>
+<g id="r-check"><circle cx="117" cy="53" r="11" fill="#c9f04f" stroke="#16110c" stroke-width="3.500"/><path d="m112 53 4 4 6-7" fill="none" stroke="#16110c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g id="r-sign" style="display:none"><polygon points="113,20 131,20 144,33 144,51 131,64 113,64 100,51 100,33" fill="#ff6a4d" stroke="#16110c" stroke-width="3.500" stroke-linejoin="round"/><path d="M111 42h22" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g></g>
+<path id="r-mouth" d="M49 85Q65 99 81 85" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></svg></div>
+<div class="card pad" id="g-card" style="position:relative"><div class="row sp" style="margin-bottom:14px"><b>Try a payment</b><button type="button" class="pill demo" id="g-play"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg><span>Pause demo</span></button></div><span class="stamp" id="g-stamp" aria-hidden="true">Blocked</span><div class="amt num"><span id="g-amt">40</span> <small>USDC</small></div><input id="g-range" type="range" min="1" max="120" value="40" aria-label="Payment amount in USDC"><div class="row sp s m" style="margin-bottom:16px"><span>Limit 50 per payment</span><span>60 left today</span></div><div class="row sp"><b class="s">Pay</b><div class="seg" id="g-who"><button aria-pressed="true" data-w="mum">Mum</button><button aria-pressed="false" data-w="x">A stranger</button></div></div><div class="verdict lime" id="g-ver"><span class="dot" style="background:#fff" id="g-dot"></span><span id="g-txt">Goes through. 20 left today.</span></div></div></div>
+</div></section>
+
+<section class="band" id="rules-s"><div class="wrap"><h2>Three rules. You set them.</h2><div class="g3">
+<article class="card rule"><div class="art lime"><svg viewBox="0 0 340 158" preserveAspectRatio="xMidYMid slice" stroke="#16110c" stroke-width="3"><circle cx="150" cy="86" r="50" fill="#fff"/><circle cx="150" cy="86" r="36" fill="none"/><text class="svgt" x="150" y="103" font-size="48" text-anchor="middle">$</text><path d="M20 30h300" stroke-width="5" stroke-dasharray="14 10"/><rect x="228" y="12" width="82" height="36" rx="10" fill="#ff6a4d"/><text class="svgt" x="269" y="36" font-size="17" text-anchor="middle">max 50</text></svg></div><div class="tx"><h3>Per payment</h3><p>Nothing bigger than this leaves.</p></div></article>
+<article class="card rule"><div class="art pink"><svg viewBox="0 0 340 158" preserveAspectRatio="xMidYMid slice" stroke="#16110c" stroke-width="3"><path d="M70 138a100 100 0 0 1 200 0h-38a62 62 0 0 0-124 0z" fill="#fff"/><path d="M70 138a100 100 0 0 1 149-87l-19 33a62 62 0 0 0-92 54z" fill="#2b4bff"/><path d="m170 138 38-52" stroke-width="7" stroke-linecap="round"/><circle cx="170" cy="138" r="13" fill="#16110c"/></svg></div><div class="tx"><h3>Per day</h3><p>Resets at midnight UTC.</p></div></article>
+<article class="card rule"><div class="art lilac"><svg viewBox="0 0 340 158" preserveAspectRatio="xMidYMid slice" stroke="#16110c" stroke-width="3"><g><circle cx="92" cy="66" r="25" fill="#c9f04f"/><path d="M50 160c0-38 18-56 42-56s42 18 42 56z" fill="#c9f04f"/></g><g><circle cx="174" cy="66" r="25" fill="#c9f04f"/><path d="M132 160c0-38 18-56 42-56s42 18 42 56z" fill="#c9f04f"/></g><g><circle cx="256" cy="66" r="25" fill="#fff" stroke-dasharray="7 6"/><path d="M214 160c0-38 18-56 42-56s42 18 42 56z" fill="#fff" stroke-dasharray="7 6"/></g><polygon points="268,22 286,22 298,34 298,52 286,64 268,64 256,52 256,34" fill="#ff6a4d"/><path d="m268 34 18 18m0-18-18 18" stroke-width="5" stroke-linecap="round"/></svg></div><div class="tx"><h3>Who you pay</h3><p>Only people on your list. Optional.</p></div></article></div>
+<div class="card wait"><div class="lime"><span class="n">↓</span><div><h3>Tighten a rule</h3><span>Happens now.</span></div></div><div class="sky"><span class="n">↑</span><div><h3>Loosen a rule</h3><span>Waits up to 7 days. Cancel any time before.</span></div></div></div>
+</div></section>
+
+<section class="band" id="how-s" style="background:var(--white);border-block:var(--b);overflow:hidden"><svg class="shape hide-m" style="right:-110px;bottom:-120px" width="230" height="230" viewBox="0 0 100 100"><polygon data-burst="16" fill="#ffb0d6"/></svg><div class="wrap"><h2>Set up in three steps.</h2><div class="g3"><div class="step"><span class="n lime">1</span><div><h3>Pick your limits</h3><p>Your vault is created with them. One signature.</p></div></div><div class="step"><span class="n pink">2</span><div><h3>Add test USDC</h3><p>Get it inside the app.</p></div></div><div class="step"><span class="n sky">3</span><div><h3>Pay people</h3><p>The vault checks, then sends.</p></div></div></div></div></section>
+
+<section class="band lilac" style="border-bottom:var(--b)"><div class="wrap"><div class="g2" id="theft" style="align-items:center;gap:50px"><div><h2>Someone steals your key. Then what?</h2><p style="margin-top:12px;max-width:42ch">A normal wallet is empty in seconds. A SpendGuard vault still follows your rules.</p></div><div class="bars"><div><div class="row sp"><b>Normal wallet</b><b class="num"><span id="t1">1,000</span> of 1,000 lost</b></div><div class="bar"><i class="full" id="b1"></i></div></div><div><div class="row sp"><b>SpendGuard, 100 a day</b><b class="num"><span id="t2">100</span> lost in a day</b></div><div class="bar" id="b2w" style="position:relative;overflow:visible"><i style="width:10%;border-radius:11px 0 0 11px" id="b2"></i><svg id="b2g" width="43" height="50" style="position:absolute;left:10%;bottom:-2px;margin-left:5px" aria-hidden="true"><use href="#g-no"/></svg></div></div><span class="s">Example with 1,000 USDC. With an approved list on, a thief can only pay people already on it.</span></div></div></div></section>
+
+<section class="band" id="faq-s"><div class="wrap"><div class="g2" style="grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)" id="faqg"><div><h2>Good to know</h2><svg class="bob hide-m" width="130" height="150" style="margin-top:26px"><use href="#g-ok"/></svg></div><div class="card" style="overflow:hidden"><details open><summary>Is this real money?</summary><p>No. SpendGuard runs on Stellar Testnet with test USDC, which has no value. It has not had an outside audit.</p></details><details><summary>Can SpendGuard move my money?</summary><p>No. The vault is a contract you own, and only your wallet can sign for it.</p></details><details><summary>What can't it do?</summary><p>It can't recover a stolen key or send you alerts. A thief could spend one day's limit just before midnight UTC and another just after.</p></details><details><summary>Which wallets work?</summary><p>Varial (formerly Freighter), xBull, Albedo, Hana and Rabet. Albedo runs in your browser with nothing to install.</p></details><details><summary>Can I check the contract?</summary><p>Yes. The code is on GitHub and the contract is on stellar.expert. It has 88 automated tests.</p></details></div></div></div></section>
+
+<section style="padding-bottom:76px"><div class="wrap"><div class="card cta cobalt"><svg class="shape hide-m" style="left:46%;top:-62px" width="140" height="140" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ff6a4d"/></svg><svg class="shape hide-m" style="right:-34px;bottom:-40px" width="150" height="150" viewBox="0 0 100 100"><polygon data-burst="10" fill="#c9f04f"/></svg><div style="position:relative"><h2>Put a limit on it.</h2><p style="margin-top:6px">Takes about two minutes.</p></div><a class="btn" href="#create" style="color:var(--ink);position:relative;z-index:1;margin-right:130px" id="ctab">Connect wallet</a></div></div></section>
+<footer><div class="wrap row sp"><a class="brand" href="#landing"><svg width="28" height="28"><use href="#mark"/></svg>spendguard</a><nav aria-label="Footer"><a href="#home">Open app</a><a href="#landing">Contract</a><a href="#landing">Code</a></nav><span class="s m">Stellar Testnet. Resets 16 Dec 2026.</span></div></footer>
+</div>
+
+<!-- ============ APP ============ -->
+<template id="shell"><aside class="side"><a class="brand" href="#landing"><svg width="34" height="34"><use href="#mark"/></svg>spendguard</a><nav class="tabs" aria-label="Main">
+<a href="#home"><svg class="i" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/></svg>Home</a><a href="#send"><svg class="i" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>Send</a><a href="#rules"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/></svg>Rules</a><a href="#activity"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Activity</a></nav>
+<div class="sidefoot"><div class="left"><svg class="bob" width="66" height="76" aria-hidden="true"><use href="#g-ok"/></svg><div><b>60.00</b><span class="s">left today</span></div></div><div class="who"><div class="row sp"><span class="s">Your wallet</span><span class="pill lilac">Testnet</span></div><b class="mono">GATQ…QSIO</b><button class="btn sm" style="width:100%;margin-top:10px">Disconnect</button></div></div></aside>
+<header class="app-top"><div class="wrap"><a class="brand" href="#landing"><svg width="30" height="30"><use href="#mark"/></svg></a><span class="pill lilac">Testnet</span><button class="btn sm num">GATQ…QSIO</button></div></header></template>
+<template id="bot"><nav class="bot" aria-label="Main"><a href="#home"><svg class="i" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/></svg>Home</a><a href="#send"><svg class="i" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>Send</a><a href="#rules"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/></svg>Rules</a><a href="#activity"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Activity</a></nav></template>
+
+<div class="screen shell" id="home" hidden><main class="app"><div class="wrap">
+<div class="card row sp" style="padding:14px 20px;background:var(--pink)"><span><b>Daily limit goes to 500 USDC</b> in 23h 12m</span><button class="btn sm">Cancel change</button></div>
+<div class="hm"><section class="card spend lime"><svg class="shape" style="right:-46px;top:-72px" width="190" height="190" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#fff"/></svg><svg class="shape bob" style="right:26px;top:12px" width="80" height="92"><use href="#g-ok"/></svg><div><b>Left to spend today</b><div class="huge num" style="margin-top:8px"><span id="h-left">60.00</span> <small>USDC</small></div></div><div><div class="meter" role="img" aria-label="140 of 200 USDC spent today"><i id="h-meter" style="width:70%"></i></div><div class="row sp s" style="margin:8px 0 18px"><span id="h-spent">140 of 200 spent</span><span>Resets in 6h 12m</span></div><div class="row"><a class="btn p" href="#send">Send USDC</a><button type="button" class="btn" data-add>Add USDC</button></div></div></section>
+<section class="card spend"><svg class="shape" style="right:-22px;bottom:-26px" width="130" height="130" viewBox="0 0 100 100"><path d="M4 96C4 45 45 4 96 4v92z" fill="#c3d0ff"/></svg><div><b>In your vault</b><div class="huge num" style="margin-top:8px;font-size:46px"><span id="h-vault">1,240.50</span> <small>USDC</small></div></div><div class="row" style="position:relative"><button class="btn sm num">Copy CDEL…AMBC</button></div></section></div>
+<section class="card rl"><div><span class="s m">Per payment</span><b>50 USDC</b></div><div><span class="s m">Per day</span><b>200 USDC</b></div><div><span class="s m">Who you pay</span><b>3 people</b></div><div><span class="s m">Wait to loosen</span><b>24 hours</b></div></section>
+<div class="row sp"><h2 style="font-size:22px">Recent</h2><a href="#activity"><b>See all</b></a></div><section class="card list" data-list="3"></section>
+</div></main></div>
+
+<div class="screen shell" id="send" hidden><main class="app"><div class="wrap"><h1>Send USDC</h1><div class="send"><section class="card pad" style="display:flex;flex-direction:column;gap:22px"><div><span class="fld">Who to</span><div class="row"><button type="button" class="btn sm lime" data-to="Mum" aria-pressed="true">Mum</button><button type="button" class="btn sm" data-to="Rent" aria-pressed="false">Rent</button><button type="button" class="btn sm" data-to="Savings" aria-pressed="false">Savings</button></div></div><label><span class="fld">How much</span><div style="position:relative"><input class="in big num" id="s-amt" inputmode="decimal" value="40" aria-describedby="s-max"><b style="position:absolute;right:18px;top:28px">USDC</b></div></label><div class="row sp"><span id="s-max">You can send up to <b class="num">50.00</b></span><button class="btn sm" id="s-usemax">Use 50</button></div><button class="btn p" id="s-go" style="width:100%;min-height:54px">Review payment</button></section>
+<aside class="card"><div class="guardbox tomato" id="s-box"><svg class="shape" style="left:-30px;bottom:-40px" width="130" height="130" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ffb0d6"/></svg><svg style="position:absolute;left:50%;bottom:-8px;margin-left:-58px" width="116" height="134" id="s-fig"><use href="#g-no"/></svg></div><div class="pad"><h3 id="s-h">Blocked</h3><p class="m" id="s-p" style="margin-bottom:10px">Over your 50 USDC payment limit.</p><div id="s-checks"></div></div></aside></div></div></main></div>
+
+<div class="screen shell" id="rules" hidden><main class="app"><div class="wrap"><div><h1>Rules</h1><p class="m" style="margin-top:4px">Tightening is instant. Loosening takes 24 hours.</p></div><div class="g2"><section class="card pad lime"><div class="row sp"><h3>Per payment</h3><button class="btn sm">Edit</button></div><div class="huge num" style="font-size:44px;margin-top:20px">50 <small>USDC</small></div></section><section class="card pad pink"><div class="row sp"><h3>Per day</h3><button class="btn sm">Edit</button></div><div class="row sp" style="margin-top:20px;align-items:flex-end"><div class="huge num" style="font-size:44px">200 <small>USDC</small></div><span class="pill">500 in 23h 12m</span></div></section></div><section class="card list"><div class="row sp pad"><div><h3>Only pay people on my list</h3><p class="m s">Everyone else is blocked.</p></div><span class="tog" role="switch" aria-checked="true" aria-label="Only pay people on my list" tabindex="0"><i></i></span></div><div class="li" style="border-top:var(--b)"><span class="ico lilac"><b>M</b></span><div><b>Mum</b><span class="mono m">GD7K…PX4A</span></div><span></span><button class="btn sm">Remove</button></div><div class="li"><span class="ico sky"><b>R</b></span><div><b>Rent</b><span class="mono m">GBRT…99LA</span></div><span></span><button class="btn sm">Remove</button></div><div class="li"><span class="ico"><b>L</b></span><div><b>Landlord</b><span class="s m">Ready in 3h 20m</span></div><span></span><button class="btn sm">Cancel</button></div><div class="pad" style="border-top:var(--b);background:var(--paper)"><button class="btn p sm">Add someone</button></div></section></div></main></div>
+
+<div class="screen shell" id="activity" hidden><main class="app"><div class="wrap"><div class="row sp"><h1>Activity</h1><div class="seg"><button aria-pressed="true">All</button><button aria-pressed="false">Payments</button><button aria-pressed="false">Blocked</button><button aria-pressed="false">Rules</button></div></div><section class="card list" data-list="all"></section></div></main></div>
+
+<div class="screen" id="create" hidden><header class="top"><div class="wrap"><a class="brand" href="#landing"><svg width="32" height="32"><use href="#mark"/></svg>spendguard</a><b class="s">Step 1 of 4</b></div></header><main class="app" style="position:relative;overflow:hidden;min-height:calc(100vh - 68px)"><svg class="shape hide-m" style="left:-60px;top:80px" width="180" height="180" viewBox="0 0 100 100"><polygon data-burst="14" fill="#c9f04f"/></svg><svg class="shape hide-m" style="right:-70px;bottom:-20px" width="230" height="230" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ffb0d6"/><circle cx="50" cy="50" r="20" fill="#fff6e9"/></svg><div class="wrap" style="max-width:720px;position:relative"><h1>Pick your limits</h1><div class="g3" id="pre" style="gap:14px"><button class="card pre" aria-pressed="false" data-v="25,100">Careful<b>25 <span class="s" style="font-family:var(--sans);font-weight:500;letter-spacing:0">a payment</span></b><span class="s">100 a day</span></button><button class="card pre" aria-pressed="true" data-v="50,200">Everyday<b>50 <span class="s" style="font-family:var(--sans);font-weight:500;letter-spacing:0">a payment</span></b><span class="s">200 a day</span></button><button class="card pre" aria-pressed="false" data-v="250,1000">Generous<b>250 <span class="s" style="font-family:var(--sans);font-weight:500;letter-spacing:0">a payment</span></b><span class="s">1,000 a day</span></button></div><section class="card pad" style="display:flex;flex-direction:column;gap:20px"><div class="g2"><label><span class="fld">Per payment</span><input class="in num" id="c1" value="50"></label><label><span class="fld">Per day</span><input class="in num" id="c2" value="200"></label></div><div><span class="fld">Wait before a rule can loosen</span><div class="seg"><button aria-pressed="false">1 min</button><button aria-pressed="false">1 hour</button><button aria-pressed="true">24 hours</button></div><p class="s m" style="margin-top:9px">Time for you to spot and cancel a change you didn't make. You can't change this later.</p></div></section><div class="row sp"><a class="btn q" href="#landing">Back</a><a class="btn p" href="#home">Next</a></div></div></main></div>
+
+<div class="screen" id="flows" hidden><main class="app"><div class="wrap" style="display:block"><h1>Every money moment</h1><p class="m">The real panels, frozen. Try them live from Home and Send.</p><div id="board"></div></div></main></div>
+
+<div id="sw" role="group" aria-label="Mockup screens"></div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Draggable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/InertiaPlugin.min.js"></script>
+<script>
+const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
+$$("[data-burst]").forEach(p=>{const n=+p.dataset.burst;p.setAttribute("points",Array.from({length:n*2},(_,k)=>{const r=k%2?35:48,a=Math.PI*k/n;return (50+r*Math.sin(a)).toFixed(1)+","+(50-r*Math.cos(a)).toFixed(1)}).join(" "))});
+const OK='<svg class="i" viewBox="0 0 24 24"><path d="M5 13l5 5L20 6"/></svg>',NO='<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const ic={out:'<path d="M7 17 17 7M8 7h9v9"/>',in:'<path d="M17 7 7 17M16 17H7V8"/>',no:'<path d="M6 6l12 12M18 6 6 18"/>',rule:'<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/>'};
+const A=[["d","Today","140 of 200 spent"],["out","lime","Sent to Rent","17:41","−50.00","Sent"],["no","tomato","Blocked: over payment limit","16:02 · to GC5Z…Q2LM","75.00","Not sent"],["out","lime","Sent to Mum","14:19","−50.00","Sent"],["rule","pink","Daily limit to 500","14:05","","In 23h 12m"],["out","lime","Sent to Rent","10:12","−40.00","Sent"],["d","Yesterday","30 of 200 spent"],["rule","pink","Payment limit lowered to 50","21:48","","Done"],["in","sky","Added USDC","12:07","+1,500.00","Received"]];
+const li=a=>a[0]==="d"?`<div class="day"><span>${a[1]}</span><span>${a[2]}</span></div>`:`<div class="li"><span class="ico ${a[1]}"><svg class="i" viewBox="0 0 24 24">${ic[a[0]]}</svg></span><div><b>${a[2]}</b><span class="s m">${a[3]}<span class="phone-only"> · ${a[5]}</span></span></div><span class="a num">${a[4]}</span><span class="st"><span class="pill">${a[5]}</span></span></div>`;
+const drawList=()=>$$("[data-list]").forEach(l=>l.innerHTML=(l.dataset.list==="all"?A:A.filter(a=>a[0]!=="d").slice(0,3)).map(li).join(""));drawList();
+window.SG_ACT=a=>{A.splice(1,0,a);A[0][2]=`${window.SG.spent} of ${window.SG.day} spent`;drawList();$$("[data-list]").forEach(l=>l.querySelector(".li").classList.add("newrow"))};
+$$(".shell").forEach(s=>{s.prepend($("#shell").content.cloneNode(true));s.append($("#bot").content.cloneNode(true));$$(`a[href="#${s.id}"]`,s).forEach(a=>{if(a.closest(".tabs,.bot"))a.className="on"})});
+// hero gate: works without GSAP; GSAP adds the movement.
+const G=window.gsap,STILL=matchMedia("(prefers-reduced-motion:reduce)").matches,MOVE=G&&!STILL;
+if(MOVE){G.registerPlugin(Draggable,InertiaPlugin);G.set("#rig",{transformOrigin:"50% 100%"});G.set("#r-armR",{svgOrigin:"106 92"});G.set("#r-armL",{svgOrigin:"22 92"});G.set("#r-sign",{svgOrigin:"122 42"});G.set("#r-check",{svgOrigin:"117 53"});G.set("#r-pup",{y:3})}
+let who="mum",mood=null;
+const MOUTH={ok:"M49 85Q65 99 81 85",uh:"M52 89Q65 89 78 89",no:"M51 94Q65 85 79 94"};
+function face(m){if(m===mood)return;const was=mood;mood=m;const bad=m==="no";
+  $("#r-sign").style.display=bad?"":"none";$("#r-check").style.display=bad?"none":"";
+  if(!MOVE){$("#r-mouth").setAttribute("d",MOUTH[m]);$("#r-brow").setAttribute("opacity",bad?1:0);const st=$("#g-stamp");st.style.opacity=bad?1:0;return}
+  G.to("#r-mouth",{attr:{d:MOUTH[m]},duration:.22,overwrite:"auto"});
+  G.to("#r-brow",{opacity:bad?1:0,y:bad?0:-7,duration:.16,overwrite:"auto"});
+  const st="#g-stamp";G.killTweensOf(st);
+  if(bad){
+    G.fromTo("#rig",{y:0},{keyframes:[{y:-24,duration:.17,ease:"power2.out"},{y:0,duration:.34,ease:"bounce.out"}],overwrite:"auto"});
+    G.fromTo("#r-sign",{scale:0,rotation:-90},{scale:1,rotation:0,duration:.42,ease:"back.out(2.6)"});
+    G.fromTo("#r-armR",{rotation:24},{rotation:0,duration:.42,ease:"back.out(2.4)"});
+    G.fromTo("#g-card",{x:0},{keyframes:{x:[0,-9,8,-6,4,0]},duration:.4,ease:"none",overwrite:"auto"});
+    G.fromTo(st,{opacity:0,scale:2.3,rotation:-26},{opacity:1,scale:1,rotation:-9,duration:.26,ease:"power3.in"});
+  }else{
+    G.to(st,{opacity:0,scale:.85,duration:.14});
+    if(was==="no"){G.fromTo("#r-check",{scale:0},{scale:1,duration:.36,ease:"back.out(2.4)"});G.fromTo("#r-armR",{rotation:-14},{rotation:0,duration:.5,ease:"elastic.out(1,.5)"})}
+  }}
+const look=MOVE?{x:G.quickTo("#r-pup","x",{duration:.25}),lean:G.quickTo("#rig","rotation",{duration:.35})}:null;
+function gate(){const v=Math.round(+$("#g-range").value),big=v>50,r=big?["Too big. Max is 50.","Blocked. Over 50 per payment."]:who!=="mum"?["I don't know them.","Blocked. Not on your list."]:null,near=!r&&v>=46;
+  const set=(q,t)=>{const e=$(q);if(e.textContent!==t)e.textContent=t};
+  set("#g-amt",String(v));set("#g-say",r?r[0]:near?"Easy now…":"Looks fine. Go ahead.");set("#g-txt",r?r[1]:`Goes through. ${60-v} left today.`);
+  $("#g-range").style.setProperty("--safe",(49/119*100)+"%");
+  const cls="verdict "+(r?"tomato":"lime");if($("#g-ver").className!==cls){$("#g-ver").className=cls;$("#g-dot").innerHTML=r?NO:OK}
+  if(look){look.x((v-60)/60*4.5);look.lean(r?0:Math.max(0,(v-30)/20)*-6)}
+  face(r?"no":near?"uh":"ok")}
+function setWho(w){who=w;$$("#g-who button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.w===w));gate()}
+$("#g-dot").innerHTML=OK;gate();
+
+// The demo plays itself until the visitor takes over. It never starts again unless they ask.
+let demo=null,taken=false;const btn=$("#g-play"),PAUSE="M2 1h3v10H2zM7 1h3v10H7z",PLAY="M2 1l8 5-8 5z";
+function label(on){$("span",btn).textContent=on?"Pause demo":"Play demo";$("path",btn).setAttribute("d",on?PAUSE:PLAY);$("#g-say").setAttribute("aria-live",on?"off":"polite")}
+function build(){const o={v:12},R=$("#g-range"),put=()=>{R.value=o.v;gate()};
+  const t=G.timeline({repeat:-1,repeatDelay:.5,paused:true,onStart:()=>setWho("mum")});
+  t.call(()=>setWho("mum")).set(o,{v:12,onUpdate:put}).to(o,{v:40,duration:1.3,ease:"power2.inOut",onUpdate:put}).to({}, {duration:.9})
+   .to(o,{v:49,duration:.7,ease:"power1.in",onUpdate:put}).to({}, {duration:.45}).to(o,{v:78,duration:.4,ease:"power2.out",onUpdate:put}).to({}, {duration:1.7})
+   .to(o,{v:25,duration:.9,ease:"power2.inOut",onUpdate:put}).to({}, {duration:.6}).call(()=>setWho("x")).to({}, {duration:1.7}).call(()=>setWho("mum")).to({}, {duration:.5}).to(o,{v:12,duration:.6,ease:"power2.inOut",onUpdate:put});
+  return t}
+function stop(){taken=true;if(demo){demo.kill();demo=null}label(false)}
+if(MOVE){demo=build();label(true);
+  new IntersectionObserver(e=>{if(!demo||taken)return;e[0].isIntersecting?demo.play():demo.pause()},{threshold:.35}).observe($("#g-card"));
+  btn.onclick=()=>{if(demo){stop()}else{taken=false;demo=build();demo.play();label(true)}};
+}else btn.hidden=true;
+const R=$("#g-range");["pointerdown","keydown","touchstart"].forEach(ev=>R.addEventListener(ev,()=>{if(demo)stop()},{passive:true}));
+R.oninput=gate;$$("#g-who button").forEach(b=>b.onclick=()=>{if(demo)stop();setWho(b.dataset.w)});
+
+// Stickers: grab, throw, and they spring home.
+if(MOVE&&matchMedia("(min-width:861px) and (pointer:fine)").matches){$$(".stick").forEach(el=>{
+  const home=()=>G.to(el,{x:0,y:0,rotation:0,duration:1.1,ease:"elastic.out(1,.55)",delay:.25});
+  Draggable.create(el,{type:"x,y",inertia:true,zIndexBoost:false,
+    onPress(){G.killTweensOf(el);G.to(el,{scale:1.08,duration:.15})},
+    onDrag(){G.to(el,{rotation:this.deltaX*2.2,duration:.2,overwrite:"auto"})},
+    onRelease(){G.to(el,{scale:1,duration:.3,ease:"back.out(3)"});if(!this.isThrowing)home()},onThrowComplete:home})})}
+
+// Stolen key: one bar drains, the other is stopped by the guard.
+if(MOVE){const b2g="#b2g";const n={a:0,b:0},fmt=x=>Math.round(x).toLocaleString("en-US");
+  const reset=()=>{G.set("#b1",{width:0});G.set("#b2",{width:0});G.set(b2g,{scale:0,transformOrigin:"0% 100%"});$("#t1").textContent="0";$("#t2").textContent="0"};
+  reset();
+  const play=()=>{G.timeline().to("#b1",{width:"100%",duration:1.5,ease:"power1.in"},0).to(n,{a:1000,duration:1.5,ease:"power1.in",onUpdate:()=>$("#t1").textContent=fmt(n.a)},0)
+    .to("#b2",{width:"10%",duration:.42,ease:"power1.in"},.15).to(n,{b:100,duration:.42,ease:"power1.in",onUpdate:()=>$("#t2").textContent=fmt(n.b)},.15)
+    .to(b2g,{scale:1,duration:.45,ease:"back.out(2.6)"},.46).fromTo("#b2w",{x:0},{keyframes:{x:[0,6,-4,3,0]},duration:.35,ease:"none"},.57)};
+  const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();play()}},{threshold:.45});io.observe($("#theft .bars"))}
+
+// send
+function send(){const d=window.SG||{vault:1240.5,spent:140,day:200,max:50,to:"Mum"},lf=Math.max(0,d.day-d.spent),can=Math.min(d.max,lf,d.vault),f=n=>n.toLocaleString("en-US",{maximumFractionDigits:2}),raw=$("#s-amt").value.trim().replace(/,/g,""),v=/^\d+(\.\d{0,7})?$/.test(raw)?parseFloat(raw):0,c=[["Per payment",v<=d.max,"max "+f(d.max)],["Today",v<=lf,f(lf)+" left"],["On your list",true,d.to],["Vault balance",v<=d.vault,f(d.vault)]],bad=c.find(x=>!x[1]),e=v<=0;$("#s-max b").textContent=can.toFixed(2);$("#s-usemax").textContent="Use "+f(can);$("#s-usemax").dataset.v=can;$("#s-usemax").disabled=can<=0;$("#s-checks").innerHTML=c.map(x=>`<div class="check"><span class="dot ${x[1]?"lime":"tomato"}">${x[1]?OK:NO}</span>${x[0]}<span class="v m num">${x[2]}</span></div>`).join("");const su=$("#s-fig use"),sw=bad?"#g-no":"#g-ok";if(su.getAttribute("href")!==sw){su.setAttribute("href",sw);if(MOVE)G.fromTo("#s-fig",{y:14,scale:.92,transformOrigin:"50% 100%"},{y:0,scale:1,duration:.4,ease:"back.out(2.4)"})}$("#s-box").className="guardbox "+(bad?"tomato":"lime");$("#s-h").textContent=e?"Enter an amount":bad?"Blocked":"Good to go";$("#s-p").textContent=e?"I'll check it as you type.":bad?(bad[0]==="Per payment"?`Over your ${f(d.max)} USDC payment limit.`:bad[0]==="Today"?"More than you have left today.":"More than your vault holds."):"Passes all your rules.";$("#s-go").disabled=!!bad||e}
+$("#s-amt").oninput=send;$("#s-usemax").onclick=()=>{$("#s-amt").value=$("#s-usemax").dataset.v;send()};window.SG_SEND=send;send();
+$$("#pre button").forEach(b=>b.onclick=()=>{$$("#pre button").forEach(x=>x.setAttribute("aria-pressed",x===b));const[a,d]=b.dataset.v.split(",");$("#c1").value=a;$("#c2").value=d});
+$$(".seg:not(#g-who)").forEach(s=>$$("button",s).forEach(b=>b.onclick=()=>$$("button",s).forEach(x=>x.setAttribute("aria-pressed",x===b))));
+// screens
+const S=["landing","create","home","send","rules","activity","flows"];$("#sw").innerHTML=S.map(s=>`<button data-s="${s}">${s[0].toUpperCase()+s.slice(1)}</button>`).join("");$$("#sw button").forEach(b=>b.onclick=()=>location.hash=b.dataset.s);
+function go(){const h=location.hash.slice(1);const t=S.includes(h)?h:h?"landing":"landing";S.forEach(s=>$("#"+s).hidden=s!==t);$$("#sw button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===t));if(S.includes(h)||!h)scrollTo(0,0);else document.getElementById(h)?.scrollIntoView()}
+addEventListener("hashchange",go);go();
+if(matchMedia("(max-width:860px)").matches){$("#faqg").style.gridTemplateColumns="1fr";$("#ctab").style.marginRight=0}
+</script>
+<script src="flows.js?2"></script>
+</body></html>
