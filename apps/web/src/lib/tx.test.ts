@@ -16,7 +16,7 @@ vi.mock("./chain", async (importOriginal) => {
   return { ...real, server: fake, withRetry: <T>(f: () => Promise<T>) => f() };
 });
 
-import { runClassic, type TxOutcome } from "./tx";
+import { recheckOutcome, runClassic, signedForMainnet, type TxOutcome } from "./tx";
 
 const key = Keypair.random();
 const sign = async (xdr: string) => {
@@ -104,5 +104,46 @@ describe("submitting a transaction", () => {
     await vi.runAllTimersAsync();
     expect((await promise).kind).toBe("cancelled");
     expect(fake.sendTransaction).not.toHaveBeenCalled();
+  });
+});
+
+describe("a wallet that signs for the wrong network", () => {
+  const signFor = (passphrase: string) => async (text: string) => {
+    const tx = TransactionBuilder.fromXDR(text, passphrase);
+    tx.sign(key);
+    return tx.toXDR();
+  };
+
+  it("recognises a mainnet signature", async () => {
+    const tx = new TransactionBuilder(new Account(key.publicKey(), "1"), { fee: "100", networkPassphrase: Networks.TESTNET })
+      .addOperation(ops[0])
+      .setTimeout(60)
+      .build();
+    expect(signedForMainnet(await signFor(Networks.PUBLIC)(tx.toXDR()), key.publicKey())).toBe(true);
+    expect(signedForMainnet(await signFor(Networks.TESTNET)(tx.toXDR()), key.publicKey())).toBe(false);
+  });
+
+  it("is never sent anywhere", async () => {
+    const promise = runClassic(ops, { source: key.publicKey(), sign: signFor(Networks.PUBLIC) });
+    await vi.runAllTimersAsync();
+    const outcome = await promise;
+    expect(outcome.kind).toBe("cancelled");
+    expect(fake.sendTransaction).not.toHaveBeenCalled();
+  });
+});
+
+describe("checking again after an unknown outcome", () => {
+  it("reports what the ledger now says", async () => {
+    fake.getTransaction.mockResolvedValue(SUCCESS);
+    expect((await recheckOutcome("h")).kind).toBe("confirmed");
+    fake.getTransaction.mockResolvedValue({ status: rpc.Api.GetTransactionStatus.FAILED, ledger: 1, createdAt: 1 });
+    expect((await recheckOutcome("h")).kind).toBe("failed");
+    fake.getTransaction.mockResolvedValue(NOT_FOUND);
+    expect((await recheckOutcome("h")).kind).toBe("expired");
+  });
+
+  it("stays unknown while the network can't be reached", async () => {
+    fake.getTransaction.mockRejectedValue(new Error("fetch failed"));
+    expect((await recheckOutcome("h")).kind).toBe("timeout");
   });
 });

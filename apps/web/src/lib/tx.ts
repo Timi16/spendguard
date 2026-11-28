@@ -9,6 +9,8 @@
 import {
   Account,
   BASE_FEE,
+  Keypair,
+  Networks,
   TransactionBuilder,
   rpc,
   xdr,
@@ -60,6 +62,38 @@ function describe(error: unknown): string {
   return String(error);
 }
 
+/**
+ * True when the wallet signed this transaction for Stellar mainnet instead of
+ * Testnet. Some wallets ignore the network they are asked to sign for; such a
+ * signature must never be sent anywhere.
+ */
+export function signedForMainnet(signedXdr: string, source: string): boolean {
+  const onMainnet = TransactionBuilder.fromXDR(signedXdr, Networks.PUBLIC);
+  const key = Keypair.fromPublicKey(source);
+  return onMainnet.signatures.some((s) => {
+    try {
+      return key.verify(onMainnet.hash(), s.signature);
+    } catch {
+      return false;
+    }
+  });
+}
+
+/**
+ * Asks again about a transaction whose outcome was unknown ("timeout"). Its
+ * time window has already passed, so "not found" now means it never ran.
+ */
+export async function recheckOutcome(hash: string): Promise<TxOutcome> {
+  try {
+    const found = await lookupTransaction(hash);
+    if (found.status === "success") return { kind: "confirmed", hash, ledger: found.ledger, returnValue: undefined };
+    if (found.status === "failed") return { kind: "failed", hash, error: found.error };
+    return { kind: "expired", hash };
+  } catch {
+    return { kind: "timeout", hash };
+  }
+}
+
 /** Reads the final result of a transaction that was submitted earlier. */
 export async function lookupTransaction(
   hash: string,
@@ -93,6 +127,10 @@ async function signSubmitAndWait(tx: Transaction, opts: RunOptions): Promise<TxO
     signedXdr = await opts.sign(tx.toXDR());
   } catch (error) {
     return { kind: "cancelled", message: describe(error) };
+  }
+
+  if (signedForMainnet(signedXdr, opts.source)) {
+    return { kind: "cancelled", message: "Your wallet signed for Stellar mainnet, so nothing was sent. Switch it to Testnet and try again." };
   }
 
   opts.onPhase?.("submitting");
