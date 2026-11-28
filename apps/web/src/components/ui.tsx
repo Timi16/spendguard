@@ -1,35 +1,15 @@
 import { useState, type ReactNode } from "react";
 
-import { addressUrl, txUrl } from "../config/network";
-import { short, shortHash } from "../lib/format";
-import { Icon, type IconName } from "./Icon";
+import { addressUrl } from "../config/network";
+import { short } from "../lib/format";
+import { Icon } from "./Icon";
 
-type Tone = "ok" | "bad" | "warn" | "neutral" | "outline";
-
-const TONE_ICON: Record<Tone, IconName> = {
-  ok: "check",
-  bad: "x",
-  warn: "clock",
-  neutral: "clock",
-  outline: "ban",
-};
-
-export function Badge({ tone, icon, children }: { tone: Tone; icon?: IconName | false; children: ReactNode }) {
-  const name = icon === false ? null : (icon ?? TONE_ICON[tone]);
-  return (
-    <span className={`badge ${tone}`}>
-      {name && <Icon name={name} />}
-      {children}
-    </span>
-  );
-}
-
-export function CopyButton({ value, label }: { value: string; label: string }) {
+export function CopyButton({ value, label, children }: { value: string; label: string; children?: ReactNode }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
       type="button"
-      className="btn sm ghost"
+      className="btn sm"
       aria-label={label}
       onClick={() => {
         void navigator.clipboard?.writeText(value).then(() => {
@@ -39,78 +19,26 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
       }}
     >
       <Icon name={copied ? "check" : "copy"} />
-      <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+      <span aria-live="polite">{copied ? "Copied" : (children ?? "Copy")}</span>
     </button>
   );
 }
 
 /** An address, shortened, with an explorer link and its full value on hover. */
-export function Addr({ address, label, link = true }: { address: string; label?: string; link?: boolean }) {
-  const text = short(address);
+export function Addr({ address }: { address: string }) {
   return (
-    <span className="addr" title={address}>
-      {label && <strong className="addr-label">{label}</strong>}
-      {link ? (
-        <a className="mono" href={addressUrl(address)} target="_blank" rel="noreferrer">
-          {text}
-        </a>
-      ) : (
-        <span className="mono">{text}</span>
-      )}
-    </span>
-  );
-}
-
-export function TxLink({ hash }: { hash: string }) {
-  return (
-    <a className="mono" href={txUrl(hash)} target="_blank" rel="noreferrer" title={hash}>
-      {shortHash(hash)}
+    <a className="mono muted" href={addressUrl(address)} target="_blank" rel="noreferrer" title={address}>
+      {short(address)}
     </a>
   );
 }
 
-export function Field({
-  label,
-  hint,
-  error,
-  children,
-  htmlFor,
-}: {
-  label: string;
-  hint?: ReactNode;
-  error?: string | null;
-  children: ReactNode;
-  htmlFor: string;
-}) {
+export function Field({ label, hint, error, children, htmlFor }: { label: string; hint?: ReactNode; error?: string | null; children: ReactNode; htmlFor: string }) {
   return (
     <div className="field">
-      <label className="label" htmlFor={htmlFor}>
-        {label}
-      </label>
+      <label className="fld" htmlFor={htmlFor}>{label}</label>
       {children}
-      {error ? (
-        <div className="field-error" role="alert">
-          {error}
-        </div>
-      ) : (
-        hint && <div className="small muted field-hint">{hint}</div>
-      )}
-    </div>
-  );
-}
-
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  return (
-    <div className="scrim" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="card modal" role="dialog" aria-modal="true" aria-label={title}>
-        <div className="card-head">
-          <h2 className="h2">{title}</h2>
-          <button type="button" className="btn sm ghost" onClick={onClose} aria-label="Close">
-            <Icon name="x" />
-          </button>
-        </div>
-        <div className="pad">{children}</div>
-      </div>
+      {error ? <div className="field-error" role="alert">{error}</div> : hint && <div className="small muted">{hint}</div>}
     </div>
   );
 }
@@ -124,6 +52,6 @@ export function Spinner({ label }: { label: string }) {
   );
 }
 
-export function Notice({ tone = "warn", children }: { tone?: "warn" | "bad" | "ok" | "info"; children: ReactNode }) {
+export function Notice({ tone = "warn", children }: { tone?: "warn" | "bad" | "info"; children: ReactNode }) {
   return <div className={`notice ${tone}`}>{children}</div>;
 }

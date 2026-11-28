@@ -1,11 +1,11 @@
 // Stroke icons (Lucide shapes), drawn inline so they take the text colour.
 
 const PATHS = {
-  home: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /></>,
+  home: <path d="M4 11 12 4l8 7v9H4z" />,
   send: <path d="M7 7h10v10M7 17 17 7" />,
   deposit: <path d="M17 7 7 17M17 17H7V7" />,
-  sliders: <path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" />,
-  list: <path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13" />,
+  sliders: <><path d="M4 8h9M19 8h1M4 16h1M11 16h9" /><circle cx="16" cy="8" r="3" /><circle cx="8" cy="16" r="3" /></>,
+  list: <path d="M4 6h16M4 12h16M4 18h10" />,
   check: <path d="M20 6 9 17l-5-5" />,
   x: <path d="M18 6 6 18M6 6l12 12" />,
   ban: <><circle cx="12" cy="12" r="10" /><path d="m4.9 4.9 14.2 14.2" /></>,
@@ -28,7 +28,7 @@ export type IconName = keyof typeof PATHS;
 export function Icon({ name, size, label, className }: { name: IconName; size?: number; label?: string; className?: string }) {
   return (
     <svg
-      className={`ic${className ? ` ${className}` : ""}`}
+      className={`i${className ? ` ${className}` : ""}`}
       viewBox="0 0 24 24"
       style={size ? { width: size, height: size } : undefined}
       role={label ? "img" : undefined}
