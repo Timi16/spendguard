@@ -1,32 +1,24 @@
-# React + TypeScript + Vite
+# SpendGuard web app
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React, Vite and TypeScript. No server, no database and no `.env`: it reads the vault contract and its events from Stellar RPC.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+pnpm dev         # http://localhost:5173
+pnpm test        # unit tests
+pnpm e2e         # chain code against live Testnet
+pnpm lint
+pnpm build
+pnpm gen         # copy deployments/testnet.json into the app
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+| Folder | What is in it |
+|---|---|
+| `src/lib` | Amounts, rules, errors, transactions and history. No React |
+| `src/hooks` | Reading the chain and running transactions from React |
+| `src/wallet` | Connecting a wallet |
+| `src/art` | The illustrations, the guard and their motion |
+| `src/components` | The sidebar, money panels and lists |
+| `src/landing` | The landing page's playable demo |
+| `src/pages` | One file per screen |
+
+Every write goes through `src/lib/tx.ts`: simulate, sign, send, then wait for the ledger. Success is shown only after the ledger confirms it, and an unknown outcome is never shown as a failure.
