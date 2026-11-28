@@ -1,98 +1,106 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
+import { Donut, Guard, Quarter } from "../art/Scene";
+import { DepositFlow } from "../components/Deposit";
+import { HistoryList } from "../components/HistoryList";
+import { Sheet } from "../components/Sheet";
+import { ScheduledBanner } from "../components/VaultBits";
 import { useVault } from "../components/vaultContext";
-import { FundPanel } from "../components/FundPanel";
-import { HistoryTable } from "../components/HistoryTable";
-import { Icon } from "../components/Icon";
-import { AllowanceCard, ScheduledBanner } from "../components/VaultBits";
-import { Addr, Badge, CopyButton, Modal, Spinner } from "../components/ui";
+import { CopyButton, Spinner } from "../components/ui";
 import { contractUrl } from "../config/network";
 import { useHistory } from "../hooks/queries";
-import { useNow } from "../hooks/useNow";
-import { formatUsdc } from "../lib/amount";
-import { delayText } from "../lib/format";
+import { useDeposit } from "../hooks/useDeposit";
+import { useTitle } from "../hooks/useTitle";
+import { useToday } from "../hooks/useToday";
+import { formatShort, formatUsdc } from "../lib/amount";
+import { delayText, localTime, short } from "../lib/format";
 
 export default function Home() {
-  const { owner, vault, state, refresh, updatedAt } = useVault();
+  useTitle("Home");
+  const { owner, vault, state, refresh } = useVault();
   const history = useHistory(vault);
-  const now = useNow();
-  const [depositOpen, setDepositOpen] = useState(false);
-  const age = Math.max(0, now - Math.floor(updatedAt / 1000));
+  const navigate = useNavigate();
+  const today = useToday(state);
+  const deposit = useDeposit(owner, vault, state.balance);
+  const [open, setOpen] = useState(false);
+  const openDeposit = () => {
+    deposit.open();
+    setOpen(true);
+  };
+  const close = () => {
+    deposit.close();
+    setOpen(false);
+    refresh();
+  };
 
   return (
-    <main className="main">
-      <div className="between">
-        <div>
-          <h1 className="h1">Home</h1>
-          <div className="small muted" style={{ marginTop: 6 }}>Read from the contract {age < 3 ? "just now" : `${age} seconds ago`}</div>
-        </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-          <button type="button" className="btn" onClick={() => setDepositOpen(true)}>
-            <Icon name="deposit" />
-            Deposit
-          </button>
-          <Link className="btn primary" to="/app/send">
-            Send USDC <Icon name="arrow" />
-          </Link>
-        </div>
-      </div>
+    <main className="app">
+      <div className="wrap">
+        <h1 className="sr">Home</h1>
+        <ScheduledBanner vault={vault} state={state} onChanged={refresh} />
 
-      <ScheduledBanner vault={vault} state={state} onChanged={refresh} />
-
-      <div className="row">
-        <section className="card pad" style={{ flex: "1 1 380px", display: "flex", flexDirection: "column", gap: 14 }}>
-          <div className="between">
-            <div className="eyebrow">Vault · SpendGuard</div>
-            <Badge tone="ok">Rules enforced on-chain</Badge>
-          </div>
-          <div>
-            <div style={{ font: "800 56px/1 var(--display)", letterSpacing: "-0.04em" }}>
-              {formatUsdc(state.balance)} <span style={{ font: "500 20px/1 var(--mono)", letterSpacing: 0 }}>USDC</span>
-            </div>
-            <div className="small muted" style={{ marginTop: 8 }}>Held by your vault contract, not by this website.</div>
-          </div>
-          {state.balance === 0n && (
+        <div className="hm">
+          <section className={`card spend ${today.left === 0n ? "tomato" : "lime"}`}>
+            <Donut size={190} fill="#fff" style={{ right: -46, top: -72 }} />
+            <Guard mood={today.left === 0n ? "no" : "ok"} width={80} className="shape bob" style={{ right: 26, top: 12 }} />
             <div>
-              <button type="button" className="btn sm primary" onClick={() => setDepositOpen(true)}>Fund your vault</button>
+              <b>Left to spend today</b>
+              <div className="huge num">{formatUsdc(today.left)} <small>USDC</small></div>
             </div>
+            <div>
+              <div className="meter" role="img" aria-label={`${formatUsdc(today.spent)} of ${formatUsdc(state.daily_limit)} USDC spent today`}>
+                <i style={{ width: `${today.pct}%` }} />
+              </div>
+              <div className="row sp small meter-text">
+                <span>{formatShort(today.spent)} of {formatShort(state.daily_limit)} spent</span>
+                <span title={`00:00 UTC, which is ${localTime(today.resets)} your time`}>Resets in {today.resetsIn}</span>
+              </div>
+              <div className="row">
+                <Link className="btn primary" to="/app/send">Send USDC</Link>
+                <button type="button" className="btn" onClick={openDeposit}>{deposit.active ? "See progress" : "Add USDC"}</button>
+              </div>
+            </div>
+          </section>
+
+          <section className="card spend">
+            <Quarter size={120} fill="#c3d0ff" style={{ right: -22, top: -24, transform: "rotate(180deg)" }} />
+            <div>
+              <b>In your vault</b>
+              <div className="huge mid num">{formatUsdc(state.balance)} <small>USDC</small></div>
+            </div>
+            <div className="row over">
+              <CopyButton value={vault} label="Copy vault address">Copy {short(vault)}</CopyButton>
+              <a className="small" href={contractUrl(vault)} target="_blank" rel="noreferrer">View contract</a>
+            </div>
+          </section>
+        </div>
+
+        <Link className="card rl" to="/app/rules" aria-label="Your rules">
+          <div><span className="small muted">Per payment</span><b>{formatShort(state.tx_limit)} USDC</b></div>
+          <div><span className="small muted">Per day</span><b>{formatShort(state.daily_limit)} USDC</b></div>
+          <div><span className="small muted">Who you pay</span><b>{state.restrict ? `${state.recipients.length} ${state.recipients.length === 1 ? "person" : "people"}` : "Anyone"}</b></div>
+          <div><span className="small muted">Wait to loosen</span><b>{delayText(Number(state.delay_secs))}</b></div>
+        </Link>
+
+        <div className="row sp">
+          <h2 className="h-sub">Recent</h2>
+          <Link to="/app/activity"><b>See all</b></Link>
+        </div>
+        <section className="card list">
+          {history.isPending && <div className="pad"><Spinner label="Reading from Stellar…" /></div>}
+          {history.isError && <div className="pad row sp"><span>Couldn't load your activity.</span><button type="button" className="btn sm" onClick={() => void history.refetch()}>Try again</button></div>}
+          {history.data?.rows.length === 0 && (
+            <div className="empty"><Guard mood="idle" width={64} /><span>Nothing yet. Add some USDC to get going.</span></div>
           )}
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: "auto" }}>
-            <span className="chip"><Icon name="shield" /><Addr address={vault} link={false} /></span>
-            <CopyButton value={vault} label="Copy vault address" />
-            <a className="small" href={contractUrl(vault)} target="_blank" rel="noreferrer">View on stellar.expert</a>
-          </div>
+          {history.data && history.data.rows.length > 0 && <HistoryList rows={history.data.rows.slice(0, 5)} now={today.now} groupByDay={false} />}
         </section>
-        <AllowanceCard state={state} />
       </div>
 
-      <section className="card stats" aria-label="Rules in force">
-        <div className="stat"><div className="lbl">Per payment</div><div className="val">{formatUsdc(state.tx_limit)}</div><div className="small muted mono">USDC at most</div></div>
-        <div className="stat"><div className="lbl">Per day (UTC)</div><div className="val">{formatUsdc(state.daily_limit)}</div><div className="small muted mono">USDC at most</div></div>
-        <div className="stat" style={{ background: "var(--accent)" }}>
-          <div className="lbl">Recipients</div>
-          <div className="val">{state.restrict ? "Approved only" : "Anyone"}</div>
-          <div className="small mono" style={{ color: "#3b2c1c" }}>
-            {state.recipients.length} approved{state.pending_recipients.length ? ` · ${state.pending_recipients.length} waiting` : ""}
-          </div>
-        </div>
-        <div className="stat"><div className="lbl">Loosening a rule takes</div><div className="val">{delayText(Number(state.delay_secs))}</div><div className="small muted mono">set at creation</div></div>
-      </section>
-
-      <section className="card" style={{ overflow: "hidden" }}>
-        <div className="card-head"><h2 className="h2">Recent activity</h2><Link className="small" to="/app/activity">See all</Link></div>
-        {history.isPending && <div className="pad"><Spinner label="Reading the vault's history from Stellar…" /></div>}
-        {history.isError && <div className="pad small">Couldn't load the history. <button type="button" className="btn sm" onClick={() => void history.refetch()}>Retry</button></div>}
-        {history.data && history.data.rows.length === 0 && (
-          <div className="pad small muted">No activity yet. Your first payment will appear here with a link to check it on the ledger.</div>
-        )}
-        {history.data && history.data.rows.length > 0 && <HistoryTable rows={history.data.rows.slice(0, 5)} groupByDay={false} />}
-      </section>
-
-      {depositOpen && (
-        <Modal title="Deposit USDC" onClose={() => setDepositOpen(false)}>
-          <FundPanel owner={owner} vault={vault} onFunded={() => setDepositOpen(false)} />
-        </Modal>
+      {open && (
+        <Sheet label="Add USDC" onClose={close} locked={deposit.locked}>
+          <DepositFlow d={deposit} onDone={close} onClose={close} onSend={() => { close(); navigate("/app/send"); }} />
+        </Sheet>
       )}
     </main>
   );
