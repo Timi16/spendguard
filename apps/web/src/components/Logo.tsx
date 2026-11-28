@@ -1,22 +1,21 @@
-// The SpendGuard mark: a cobalt tile holding a shield that is part full —
-// the guard, and the allowance it keeps.
+// The SpendGuard mark: the guard's face on a shield.
 
-export function Mark({ size = 28, onDark = false }: { size?: number; onDark?: boolean }) {
+export function Mark({ size = 30 }: { size?: number }) {
   return (
     <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
-      <rect x="1" y="1" width="30" height="30" rx="8" fill="#2b4bff" stroke={onDark ? "#fff4e6" : "#1b1209"} strokeWidth="2" />
-      <path d="M16 6.6l7.4 2.7v5.8c0 4.6-3 7.9-7.4 9.9-4.4-2-7.4-5.3-7.4-9.9V9.3z" fill="#ffffff" />
-      <path d="M8.7 16h14.6c-.4 4-3.2 7-7.3 9-4.1-2-6.9-5-7.3-9z" fill="#1b1209" />
+      <path d="M16 2.5 28 7v9c0 7-5 11.5-12 14C9 27.5 4 23 4 16V7z" fill="#2b4bff" stroke="#16110c" strokeWidth="2.5" strokeLinejoin="round" />
+      <circle cx="11.8" cy="13.5" r="2.2" fill="#fff" />
+      <circle cx="20.2" cy="13.5" r="2.2" fill="#fff" />
+      <path d="M11.5 20.5h9" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
     </svg>
   );
 }
 
-export function Logo({ size = 28, onDark = false, tag = false }: { size?: number; onDark?: boolean; tag?: boolean }) {
+export function Logo({ size = 32 }: { size?: number }) {
   return (
     <span className="brand">
-      <Mark size={size} onDark={onDark} />
+      <Mark size={size} />
       <span>spendguard</span>
-      {tag && <span className="tag">testnet</span>}
     </span>
   );
 }
