@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatExact, formatUsdc, parseUsdc, toInput, toStellarAmount, UNIT, usdc } from "./amount";
+import { formatExact, formatUsdc, parseUsdc, toInput, toStellarAmount, UNIT, usdc, formatShort } from "./amount";
 
 describe("parseUsdc", () => {
   it("reads whole and decimal amounts exactly", () => {
@@ -69,5 +69,15 @@ describe("formatting", () => {
       expect(parsed.ok && toInput(parsed.value)).toBe(text);
     }
     expect(toStellarAmount(usdc(100))).toBe("100.0000000");
+  });
+});
+
+describe("formatShort", () => {
+  it("drops only empty decimals, never rounds", () => {
+    expect(formatShort(500_000_000n)).toBe("50");
+    expect(formatShort(10_000_000_000n)).toBe("1,000");
+    expect(formatShort(502_500_000n)).toBe("50.25");
+    expect(formatShort(500_000_001n)).toBe("50.0000001");
+    expect(formatShort(0n)).toBe("0");
   });
 });

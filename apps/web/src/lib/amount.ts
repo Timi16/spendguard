@@ -67,6 +67,12 @@ export function formatUsdc(value: bigint): string {
   return `${whole}.${trimmed.padEnd(2, "0")}`;
 }
 
+/** For labels: whole amounts without decimals ("50"), anything else in full ("50.25"). */
+export function formatShort(value: bigint): string {
+  const text = formatUsdc(value);
+  return text.endsWith(".00") ? text.slice(0, -3) : text;
+}
+
 /** A plain number string a person can edit, without separators: "50" or "12.5". */
 export function toInput(value: bigint): string {
   const whole = (value / UNIT).toString();
