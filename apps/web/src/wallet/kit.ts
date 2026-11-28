@@ -13,6 +13,9 @@ const ADDRESS_KEY = "@StellarWalletsKit/activeAddress";
  * left out of the wallet picker. Its module also contacts MetaMask as soon as
  * it is created, which is why the list below is built by hand rather than
  * filtering `defaultModules()`.
+ *
+ * LOBSTR is left out too: it ignores the network it is asked to sign for.
+ * (Whatever a wallet does, lib/tx.ts refuses a signature made for mainnet.)
  */
 export const MAINNET_ONLY_WALLETS: Record<string, string> = { metamask: "MetaMask" };
 
@@ -28,7 +31,6 @@ export function loadKit(): Promise<{ kit: Kit; types: KitTypes }> {
           import("@creit.tech/stellar-wallets-kit/modules/varial").then((m) => new m.VarialModule()),
           import("@creit.tech/stellar-wallets-kit/modules/xbull").then((m) => new m.xBullModule()),
           import("@creit.tech/stellar-wallets-kit/modules/albedo").then((m) => new m.AlbedoModule()),
-          import("@creit.tech/stellar-wallets-kit/modules/lobstr").then((m) => new m.LobstrModule()),
           import("@creit.tech/stellar-wallets-kit/modules/hana").then((m) => new m.HanaModule()),
           import("@creit.tech/stellar-wallets-kit/modules/rabet").then((m) => new m.RabetModule()),
           import("@creit.tech/stellar-wallets-kit/modules/klever").then((m) => new m.KleverModule()),

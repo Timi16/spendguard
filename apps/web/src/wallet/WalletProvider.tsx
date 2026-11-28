@@ -1,4 +1,4 @@
-// Connects to the person's own Stellar wallet (Freighter, xBull, LOBSTR, …)
+// Connects to the person's own Stellar wallet (Freighter, xBull, Albedo, …)
 // through Stellar Wallets Kit. The app never sees a secret key: the wallet
 // signs, the app only sends the signed transaction to the network.
 //
@@ -6,7 +6,7 @@
 // Ethereum's wallet_addEthereumChain), so the app cannot switch a wallet to
 // Testnet. What it does instead:
 // - Every signing request names Testnet. Wallets that sign for the network
-//   they are asked for (xBull, Albedo, LOBSTR, Hana, Rabet) just work.
+//   they are asked for (xBull, Albedo, Hana, Rabet) just work.
 // - Freighter (now called Varial) signs on the network chosen in its settings. If it reports
 //   another network, the app says how to switch and re-checks on its own,
 //   so the warning clears the moment the person switches.
