@@ -4,18 +4,24 @@
 import { Suspense, useEffect, type ReactNode } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 
+import { Guard, Scene } from "../art/Scene";
+import { loadGsap } from "../art/motion";
+import type { SceneName } from "../art/scenes";
+import type { WalletState } from "../contracts/types";
 import { useVaultAddress, useVaultState } from "../hooks/queries";
+import { useToday } from "../hooks/useToday";
+import { formatUsdc } from "../lib/amount";
 import { short } from "../lib/format";
 import { useWallet } from "../wallet/context";
 import { Icon, type IconName } from "./Icon";
-import { Logo } from "./Logo";
-import { Notice, Spinner } from "./ui";
+import { Logo, Mark } from "./Logo";
+import { Spinner } from "./ui";
 import { VaultContext, type VaultContextValue } from "./vaultContext";
 
 /** Pages load on demand; this keeps the sidebar in place while one loads. */
 function Page() {
   return (
-    <Suspense fallback={<main className="main"><Spinner label="Loading…" /></main>}>
+    <Suspense fallback={<main className="app"><div className="wrap"><Spinner label="Loading…" /></div></main>}>
       <Outlet />
     </Suspense>
   );
@@ -24,81 +30,70 @@ function Page() {
 const LINKS: { to: string; label: string; icon: IconName }[] = [
   { to: "/app", label: "Home", icon: "home" },
   { to: "/app/send", label: "Send", icon: "send" },
-  { to: "/app/policies", label: "Policies", icon: "sliders" },
+  { to: "/app/rules", label: "Rules", icon: "sliders" },
   { to: "/app/activity", label: "Activity", icon: "list" },
 ];
 
-function Nav({ owner, onDisconnect }: { owner: string; onDisconnect: () => void }) {
-  return (
-    <nav className="nav" aria-label="Main">
-      <Link to="/" style={{ color: "inherit", textDecoration: "none", padding: "4px 10px 20px" }} aria-label="SpendGuard home page">
-        <Logo size={26} onDark tag />
-      </Link>
-      {LINKS.map((l) => (
-        <NavLink key={l.to} to={l.to} end={l.to === "/app"} className={({ isActive }) => (isActive ? "on" : "")}>
-          <Icon name={l.icon} />
-          {l.label}
-        </NavLink>
-      ))}
-      <div className="signer">
-        <div className="eyebrow">Signer · you</div>
-        <div className="mono" style={{ fontSize: 13, marginTop: 4, display: "flex", alignItems: "center", gap: 8 }} title={owner}>
-          <Icon name="key" />
-          {short(owner)}
-        </div>
-        <div className="small" style={{ marginTop: 4 }}>Approves actions, pays network fees</div>
-        <button type="button" onClick={onDisconnect}>
-          <Icon name="logout" />
-          Disconnect
-        </button>
-      </div>
-    </nav>
-  );
+function Links() {
+  return LINKS.map((l) => (
+    <NavLink key={l.to} to={l.to} end={l.to === "/app"} className={({ isActive }) => (isActive ? "on" : "")}>
+      <Icon name={l.icon} />
+      {l.label}
+    </NavLink>
+  ));
 }
 
-function BottomBar() {
+function LeftToday({ state }: { state: WalletState }) {
+  const { left } = useToday(state);
   return (
-    <nav className="bottombar" aria-label="Main">
-      {LINKS.map((l) => (
-        <NavLink key={l.to} to={l.to} end={l.to === "/app"} className={({ isActive }) => (isActive ? "on" : "")}>
-          <Icon name={l.icon} />
-          <span>{l.label}</span>
-        </NavLink>
-      ))}
-    </nav>
-  );
-}
-
-function Frame({ owner, children }: { owner: string; children: ReactNode }) {
-  const { disconnect } = useWallet();
-  const navigate = useNavigate();
-  const onDisconnect = () => {
-    void disconnect().then(() => navigate("/"));
-  };
-  return (
-    <div className="shell app-shell">
-      <Nav owner={owner} onDisconnect={onDisconnect} />
-      <div style={{ flex: "999 1 560px", minWidth: 0 }}>
-        <div className="topbar">
-          <Link to="/" style={{ color: "inherit", textDecoration: "none" }}>
-            <Logo size={26} tag />
-          </Link>
-          <button type="button" className="chip" onClick={onDisconnect} title={`${owner} · tap to disconnect`}>
-            <Icon name="key" />
-            {short(owner)}
-          </button>
-        </div>
-        {children}
-      </div>
-      <BottomBar />
+    <div className="left">
+      <Guard mood={left === 0n ? "no" : "ok"} width={66} className="bob" />
+      <div><b className="num">{formatUsdc(left)}</b><span className="small">left today</span></div>
     </div>
   );
 }
 
-function Centered({ children }: { children: ReactNode }) {
+function Frame({ owner, state, children }: { owner: string; state?: WalletState; children: ReactNode }) {
+  const { disconnect } = useWallet();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const leave = () => void disconnect().then(() => navigate("/"));
   return (
-    <main className="main" style={{ alignItems: "flex-start" }}>
-      {children}
+    <div className="shell">
+      <aside className="side">
+        <Link to="/" className="brand-link" aria-label="SpendGuard home page"><Logo size={34} /></Link>
+        <nav className="tabs" aria-label="Main"><Links /></nav>
+        <div className="sidefoot">
+          {state && pathname !== "/app" && <LeftToday state={state} />}
+          <div className="who">
+            <div className="row sp"><span className="small">Your wallet</span><span className="pill lilac">Testnet</span></div>
+            <b className="mono" title={owner}>{short(owner)}</b>
+            <button type="button" className="btn sm wide" onClick={leave}>Disconnect</button>
+          </div>
+        </div>
+      </aside>
+      <div className="shell-main">
+        <header className="app-top">
+          <div className="wrap">
+            <Link to="/" aria-label="SpendGuard home page"><Mark size={30} /></Link>
+            <span className="pill lilac">Testnet</span>
+            <button type="button" className="btn sm num" title={`${owner}. Disconnect`} aria-label={`Disconnect ${short(owner)}`} onClick={leave}>{short(owner)} <Icon name="logout" /></button>
+          </div>
+        </header>
+        {children}
+      </div>
+      <nav className="bot" aria-label="Main, bottom"><Links /></nav>
+    </div>
+  );
+}
+
+/** A full-page message with a picture: something to fix before going on. */
+function Message({ scene, title, children }: { scene: SceneName; title: string; children: ReactNode }) {
+  return (
+    <main className="app">
+      <div className="wrap">
+        <section className="sheet inline"><Scene name={scene} /><div className="fb"><h1>{title}</h1>{children}</div></section>
+      </div>
     </main>
   );
 }
@@ -115,59 +110,51 @@ export default function AppShell() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
-  if (restoring) return <Centered><Spinner label="Checking for a connected wallet…" /></Centered>;
+  useEffect(() => {
+    void loadGsap(); // So the first picture moves as soon as it is shown.
+  }, []);
+
+  if (restoring) return <main className="app"><div className="wrap"><Spinner label="Checking your wallet…" /></div></main>;
   if (!address) return <Navigate to="/" replace />;
 
   if (problem === "mainnet-only") {
     return (
       <Frame owner={address}>
-        <Centered>
-          <Notice tone="bad">
-            <strong>{walletName ?? "This wallet"} can't be used on Testnet</strong>
-            Its Stellar support only works on Stellar mainnet, and SpendGuard runs on Stellar Testnet, so it
-            can't sign anything here. Connect a wallet that supports Testnet instead: Varial (formerly Freighter), xBull,
-            LOBSTR or Hana, or Albedo, which works in the browser with nothing to install.
-            <div><button type="button" className="btn sm primary" onClick={() => void connect()}>Choose another wallet</button></div>
-          </Notice>
-        </Centered>
+        <Message scene="blocked" title={`${walletName ?? "This wallet"} can't use Testnet`}>
+          <p className="line">It only works on Stellar mainnet, and SpendGuard runs on Testnet. Try Varial (formerly Freighter), xBull, Hana or Albedo. Albedo needs no install.</p>
+          <div className="acts"><button type="button" className="btn primary" onClick={() => void connect()}>Choose another wallet</button></div>
+        </Message>
       </Frame>
     );
   }
 
   if (problem === "wrong-network") {
+    const wallet = walletName ?? "your wallet";
     return (
       <Frame owner={address}>
-        <Centered>
-          <Notice tone="warn">
-            <strong>Switch {walletName ?? "your wallet"} to Testnet</strong>
-            SpendGuard runs on Stellar Testnet, and {walletName ?? "your wallet"} is set to another network. Stellar
-            wallets don't let a website change this for you. Open {walletName ?? "your wallet"}, open its network
-            menu and choose Testnet. This page carries on by itself as soon as you switch. Nothing will be signed
-            until then.
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-              <Spinner label="Waiting for Testnet…" />
-              <button type="button" className="btn sm" onClick={recheckNetwork}>Check now</button>
-              <button type="button" className="btn sm ghost" onClick={() => void connect()}>Use another wallet</button>
-            </div>
-          </Notice>
-        </Centered>
+        <Message scene="sign" title={`Switch ${wallet} to Testnet`}>
+          <p className="line">Open {wallet}, find its network menu and choose Testnet. This page carries on by itself.</p>
+          <Spinner label="Waiting for Testnet…" />
+          <div className="acts">
+            <button type="button" className="btn primary" onClick={recheckNetwork}>Check now</button>
+            <button type="button" className="btn ghost" onClick={() => void connect()}>Use another wallet</button>
+          </div>
+        </Message>
       </Frame>
     );
   }
 
   if (vaultQuery.isPending) {
-    return <Frame owner={address}><Centered><Spinner label="Looking for your vault…" /></Centered></Frame>;
+    return <Frame owner={address}><main className="app"><div className="wrap"><Spinner label="Finding your vault…" /></div></main></Frame>;
   }
   if (vaultQuery.isError) {
     return (
       <Frame owner={address}>
-        <Centered>
-          <Notice tone="bad">
-            <strong>Couldn't reach Stellar Testnet</strong>
-            {String(vaultQuery.error.message)}
-            <div><button type="button" className="btn sm" onClick={() => void vaultQuery.refetch()}>Try again</button></div>
-          </Notice>
-        </Centered>
+        <Message scene="look" title="Couldn't reach Stellar">
+          <p className="line">Testnet didn't answer.</p>
+          <p className="why">{String(vaultQuery.error.message)}</p>
+          <div className="acts"><button type="button" className="btn primary" onClick={() => void vaultQuery.refetch()}>Try again</button></div>
+        </Message>
       </Frame>
     );
   }
@@ -179,29 +166,20 @@ export default function AppShell() {
   if (onCreate && !location.pathname.endsWith("/fund")) return <Navigate to="/app" replace />;
 
   if (stateQuery.isPending) {
+    if (onCreate) return <Page />;
     return (
       <Frame owner={address}>
-        <main className="main">
-          <div className="skeleton" style={{ height: 40, width: 220 }} />
-          <div className="row">
-            <div className="skeleton" style={{ height: 220, flex: "1 1 380px" }} />
-            <div className="skeleton" style={{ height: 220, flex: "1 1 380px" }} />
-          </div>
-          <div className="skeleton" style={{ height: 120 }} />
-        </main>
+        <main className="app"><div className="wrap"><div className="skeleton" style={{ height: 290 }} /><div className="skeleton" style={{ height: 88 }} /><div className="skeleton" style={{ height: 220 }} /></div></main>
       </Frame>
     );
   }
   if (stateQuery.isError) {
     return (
       <Frame owner={address}>
-        <Centered>
-          <Notice tone="bad">
-            <strong>Couldn't read your vault</strong>
-            Stellar Testnet did not answer. If Testnet was reset since your vault was created, the vault no longer exists and you will need to create a new one.
-            <div><button type="button" className="btn sm" onClick={() => void stateQuery.refetch()}>Try again</button></div>
-          </Notice>
-        </Centered>
+        <Message scene="look" title="Couldn't read your vault">
+          <p className="line">Testnet didn't answer. If Testnet was reset since you made your vault, it's gone and you'll need a new one.</p>
+          <div className="acts"><button type="button" className="btn primary" onClick={() => void stateQuery.refetch()}>Try again</button></div>
+        </Message>
       </Frame>
     );
   }
@@ -215,7 +193,7 @@ export default function AppShell() {
   };
   return (
     <VaultContext.Provider value={value}>
-      {onCreate ? <Page /> : <Frame owner={address}><Page /></Frame>}
+      {onCreate ? <Page /> : <Frame owner={address} state={stateQuery.data}><Page /></Frame>}
     </VaultContext.Provider>
   );
 }

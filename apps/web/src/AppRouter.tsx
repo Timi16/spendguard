@@ -9,14 +9,16 @@ import Landing from "./pages/Landing";
 const AppShell = lazy(() => import("./components/AppShell"));
 const Home = lazy(() => import("./pages/Home"));
 const Send = lazy(() => import("./pages/Send"));
-const Policies = lazy(() => import("./pages/Policies"));
+const Rules = lazy(() => import("./pages/Rules"));
 const Activity = lazy(() => import("./pages/Activity"));
 const Onboard = lazy(() => import("./pages/Onboard"));
 const FundStep = lazy(() => import("./pages/Onboard").then((m) => ({ default: m.FundStep })));
 
 const loading = (
-  <main className="main">
-    <Spinner label="Loading…" />
+  <main className="app">
+    <div className="wrap">
+      <Spinner label="Loading…" />
+    </div>
   </main>
 );
 
@@ -32,7 +34,8 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Home /> },
       { path: "send", element: <Send /> },
-      { path: "policies", element: <Policies /> },
+      { path: "rules", element: <Rules /> },
+      { path: "policies", element: <Navigate to="/app/rules" replace /> },
       { path: "activity", element: <Activity /> },
       { path: "create", element: <Onboard /> },
       { path: "create/fund", element: <FundStep /> },
