@@ -1,0 +1,22 @@
+ RUN  v5.1.2 ~/Documents/Spendguard/apps/web
+ ✓ e2e/testnet.e2e.ts > a vault on Testnet, start to finish > funds the signer with test USDC 5380ms
+ ✓ e2e/testnet.e2e.ts > a vault on Testnet, start to finish > creates the vault through the factory 4345ms
+ ✓ e2e/testnet.e2e.ts > a vault on Testnet, start to finish > a second vault for the same owner is refused before anything is signed 489ms
+ ✓ e2e/testnet.e2e.ts > a vault on Testnet, start to finish > takes a deposit, which is not spending 4727ms
+ ✓ e2e/testnet.e2e.ts > a vault on Testnet, start to finish > pays within the rules 4955ms
+ ✓ e2e/testnet.e2e.ts > a vault on Testnet, start to finish > a payment to an account without a USDC trustline is blocked, and the USDC contract is named as the reason 506ms
+ ✓ e2e/testnet.e2e.ts > a vault on Testnet, start to finish > blocks a payment over the per-payment limit at simulation, with the reason 978ms
+ ✓ e2e/testnet.e2e.ts > a vault on Testnet, start to finish > blocks a payment over what is left today 4266ms
+ ✓ e2e/testnet.e2e.ts > a vault on Testnet, start to finish > a stranger cannot pay from the vault or change its rules 4709ms
+stdout | e2e/testnet.e2e.ts > a vault on Testnet, start to finish > a payment signed before a limit was lowered fails on the ledger, and the reason is read back
+failed-on-ledger tx: f8f75adb9383bc48fdca8deda6e0984cb9b893b7f3a2996d5a7b1c508ffe92da
+ ✓ e2e/testnet.e2e.ts > a vault on Testnet, start to finish > a payment signed before a limit was lowered fails on the ledger, and the reason is read back 9681ms
+ ✓ e2e/testnet.e2e.ts > a vault on Testnet, start to finish > raising a limit and adding a recipient wait; cancelling works 15153ms
+ ✓ e2e/testnet.e2e.ts > a vault on Testnet, start to finish > the raise comes into force after the delay, with no further transaction 155391ms
+stdout | e2e/testnet.e2e.ts > a vault on Testnet, start to finish > rebuilds the history from contract events
+vault: CDL3KBIT5INLJISJPFSOWQOXYIKAMG5FG2NSBXLTRZQHJQ7ZS66U7RSY rows: 8
+ ✓ e2e/testnet.e2e.ts > a vault on Testnet, start to finish > rebuilds the history from contract events 1124ms
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  15:26:11
+   Duration  226.54s (tests 99%, import 1%)

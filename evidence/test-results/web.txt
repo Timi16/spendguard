@@ -1,0 +1,90 @@
+ RUN  v5.1.2 ~/Documents/Spendguard/apps/web
+ ✓ src/lib/historyCache.test.ts > history kept in the browser > comes back exactly, amounts included 5ms
+ ✓ src/lib/historyCache.test.ts > history kept in the browser > ignores anything unreadable 1ms
+ ✓ src/lib/historyCache.test.ts > history kept in the browser > keeps an event once, however often it is read 0ms
+ ✓ src/lib/historyCache.test.ts > ledger windows > covers every ledger exactly once 0ms
+ ✓ src/lib/historyCache.test.ts > ledger windows > is empty when there is nothing new 0ms
+ ✓ src/lib/format.test.ts > format > shortens addresses and hashes 3ms
+ ✓ src/lib/format.test.ts > format > shows times in UTC 1ms
+ ✓ src/lib/format.test.ts > format > counts down without going negative 0ms
+ ✓ src/lib/format.test.ts > format > writes delays in words 0ms
+ ✓ src/lib/format.test.ts > format > recognises Stellar addresses by shape 3ms
+ ✓ src/lib/amount.test.ts > parseUsdc > reads whole and decimal amounts exactly 6ms
+ ✓ src/lib/amount.test.ts > parseUsdc > keeps all seven decimal places 1ms
+ ✓ src/lib/amount.test.ts > parseUsdc > never goes through floating point 1ms
+ ✓ src/lib/amount.test.ts > parseUsdc > rejects more than seven decimals instead of rounding 0ms
+ ✓ src/lib/amount.test.ts > parseUsdc > rejects amounts no Stellar balance could hold 1ms
+ ✓ src/lib/amount.test.ts > parseUsdc > rejects empty, zero and malformed input 1ms
+ ✓ src/lib/amount.test.ts > formatting > shows the exact ledger amount with seven decimals 0ms
+ ✓ src/lib/amount.test.ts > formatting > shows at least two decimals and never rounds 1ms
+ ✓ src/lib/amount.test.ts > formatting > round-trips through the input form 1ms
+ ✓ src/lib/amount.test.ts > formatShort > drops only empty decimals, never rounds 1ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > has the full set 3ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > 30 within a 50 limit is allowed 1ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > 75 above a 50 limit is rejected 2ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > exactly the per-payment limit is allowed 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > one unit above the per-payment limit is rejected 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > zero is rejected 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > negative is rejected 1ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > large negative is rejected 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > smallest unit is allowed 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > seven decimal places are kept exactly 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > adds to today's spending 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > exactly reaching the daily limit is allowed 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > one unit over the daily limit is rejected 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > over the remaining allowance is rejected 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > nothing left today 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > daily limit lowered below today's spending leaves zero, not negative 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > last second of the day still counts towards that day 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > first second of the next day has the full allowance 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > a record from several days ago does not count 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > midday the next day has the full allowance 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > less than 24 hours after a late payment the allowance is already back 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > restriction on, approved recipient is allowed 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > restriction on, unapproved recipient is rejected 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > restriction off, unapproved recipient is allowed 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > restriction off, per-payment limit still applies 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > restriction off, daily limit still applies 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > approved recipient is still subject to the per-payment limit 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > approved recipient is still subject to the daily limit 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > more than the vault holds is rejected 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > exactly the vault's balance is allowed 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > empty vault 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > paying the vault itself is rejected 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > amount is checked before everything else 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > self-transfer is checked before the limits 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > per-payment limit is checked before the daily limit 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > daily limit is checked before the recipient 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > recipient is checked before the balance 0ms
+ ✓ src/lib/policy.test.ts > shared policy vectors > per-payment limit equal to the daily limit 0ms
+ ✓ src/lib/policy.test.ts > helpers > the most you can send is the smallest of balance, per-payment limit and what is left 0ms
+ ✓ src/lib/policy.test.ts > helpers > the reset is the next UTC midnight 1ms
+ ✓ src/lib/errors.test.ts > decodeErrorText > reads the contract's error number 6ms
+ ✓ src/lib/errors.test.ts > decodeErrorText > knows every documented code 2ms
+ ✓ src/lib/errors.test.ts > decodeErrorText > keeps an unknown code visible instead of guessing 0ms
+ ✓ src/lib/errors.test.ts > decodeErrorText > recognises a missing authorization 0ms
+ ✓ src/lib/errors.test.ts > decodeErrorText > passes anything else through, shortened 1ms
+ ✓ src/lib/errors.test.ts > errors raised by the USDC token > are told apart from vault errors with the same number 1ms
+ ✓ src/lib/errors.test.ts > errors raised by the USDC token > an error the vault raises itself stays a vault error 0ms
+ ✓ src/lib/errors.test.ts > the factory's own errors > are not mistaken for the vault's 1ms
+ ✓ src/lib/flow.test.ts > what a finished transaction means > is done only when the ledger confirmed it 4ms
+ ✓ src/lib/flow.test.ts > what a finished transaction means > never calls an unknown outcome a failure 0ms
+ ✓ src/lib/flow.test.ts > what a finished transaction means > says the vault refused it, before signing or on the ledger 0ms
+ ✓ src/lib/flow.test.ts > what a finished transaction means > tells a network problem apart from a refusal 0ms
+ ✓ src/lib/flow.test.ts > what a finished transaction means > says the person cancelled only when they did 1ms
+ ✓ src/lib/flow.test.ts > what a finished transaction means > writes reasons as sentences 1ms
+ ✓ src/lib/tx.test.ts > submitting a transaction > reports success only after the ledger confirms it 37ms
+ ✓ src/lib/tx.test.ts > submitting a transaction > a lost answer to the send is followed up by hash, not reported as failed 11ms
+ ✓ src/lib/tx.test.ts > submitting a transaction > a send the network rejects is a failure, with the hash 8ms
+ ✓ src/lib/tx.test.ts > submitting a transaction > keeps waiting for the whole time window, then reports it expired 26ms
+ ✓ src/lib/tx.test.ts > submitting a transaction > if the network can't be reached at all, says it doesn't know 22ms
+ ✓ src/lib/tx.test.ts > submitting a transaction > a failure recorded on the ledger is reported as failed 9ms
+ ✓ src/lib/tx.test.ts > submitting a transaction > a declined signature sends nothing 2ms
+ ✓ src/lib/tx.test.ts > a wallet that signs for the wrong network > recognises a mainnet signature 15ms
+ ✓ src/lib/tx.test.ts > a wallet that signs for the wrong network > is never sent anywhere 9ms
+ ✓ src/lib/tx.test.ts > checking again after an unknown outcome > reports what the ledger now says 1ms
+ ✓ src/lib/tx.test.ts > checking again after an unknown outcome > stays unknown while the network can't be reached 1ms
+ Test Files  7 passed (7)
+      Tests  85 passed (85)
+   Start at  15:09:32
+   Duration  2.01s (import 90%, tests 5%, transform 3%, worker 1%)

@@ -1,0 +1,92 @@
+     Running unittests src/lib.rs 
+test test::factory_remembers_its_token_and_vault_code ... ok
+test test::a_vault_cannot_be_created_without_the_owners_authorization ... ok
+test test::the_vault_exposes_only_the_documented_functions ... ok
+test test::nobody_can_create_a_vault_in_someone_elses_name ... ok
+test test::create_wallet_deploys_a_configured_vault_and_registers_it ... ok
+test test::an_owner_cannot_create_a_second_vault ... ok
+test test::invalid_rules_create_nothing ... ok
+test test::each_owner_gets_their_own_vault ... ok
+test test::a_created_vault_enforces_its_rules ... ok
+test test::the_factory_cannot_move_a_vaults_funds_or_change_its_rules ... ok
+test test::vault_address_follows_from_the_owner ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.61s
+     Running unittests src/lib.rs 
+test test::auth::transfer_authorized_by_someone_else_fails ... ok
+test test::auth::transfer_without_owner_authorization_fails ... ok
+test test::auth::transfer_requires_exactly_the_owner_for_exactly_this_call ... ok
+test test::auth::views_and_bump_need_no_authorization ... ok
+test test::bypass::a_stranger_cannot_move_vault_funds_by_calling_the_token_directly ... ok
+test test::auth::policy_changes_without_owner_authorization_fail ... ok
+test test::auth::policy_change_authorized_by_someone_else_fails ... ok
+test test::auth::owner_authorization_is_bound_to_the_exact_payment ... ok
+test test::bypass::nobody_can_burn_the_vaults_funds ... ok
+test test::bypass::owner_cannot_move_vault_funds_by_calling_the_token_directly ... ok
+test test::bypass::anyone_can_deposit_and_deposits_are_not_spending ... ok
+test test::bypass::nobody_can_obtain_an_allowance_over_the_vault ... ok
+test test::daily::failure_after_recording_the_spend_undoes_the_record ... ok
+test test::daily::allowance_resets_after_skipping_several_days ... ok
+test test::daily::daily_limit_counts_all_recipients_together ... ok
+test test::daily::reading_the_allowance_after_midnight_does_not_write ... ok
+test test::daily::each_utc_day_has_its_own_allowance ... ok
+test test::daily::lowering_the_daily_limit_below_todays_spending_leaves_nothing ... ok
+test test::daily::allowance_resets_at_utc_midnight_not_after_24_hours ... ok
+test test::daily::rejected_payments_do_not_count_as_spending ... ok
+test test::delay::a_new_limits_request_replaces_the_old_one_and_restarts_the_clock ... ok
+test test::delay::a_tightening_request_drops_a_waiting_raise ... ok
+test test::delay::a_change_that_has_come_into_force_cannot_be_cancelled ... ok
+test test::delay::adding_a_recipient_waits_even_when_the_restriction_is_off ... ok
+test test::delay::asking_for_off_when_already_off_changes_nothing ... ok
+test test::delay::cancelling_when_nothing_is_pending_fails ... ok
+test test::delay::an_applied_raise_is_saved_by_the_next_transaction ... ok
+test test::delay::adding_a_recipient_waits_out_the_delay ... ok
+test test::daily::spending_accumulates_until_the_daily_limit ... ok
+test test::delay::each_kind_of_pending_change_can_be_cancelled ... ok
+test test::delay::delay_never_changes ... ok
+test test::delay::lowering_a_limit_applies_in_the_same_transaction ... ok
+test test::delay::mixed_request_lowers_now_and_raises_later ... ok
+test test::delay::raising_a_limit_waits_out_the_delay ... ok
+test test::delay::only_a_few_recipients_can_wait_at_once ... ok
+test test::delay::removing_a_waiting_recipient_cancels_the_addition ... ok
+test test::delay::funds_can_be_moved_to_a_new_vault_through_the_rules ... ok
+test test::events::limits_events ... ok
+test test::init::delay_above_maximum_is_rejected - should panic ... ok
+test test::events::rejected_payment_emits_nothing ... ok
+test test::init::constructor_cannot_be_called_again ... ok
+test test::init::error_codes_are_stable ... ok
+test test::init::constructor_stores_settings ... ok
+test test::events::payment_event ... ok
+test test::delay::turning_the_restriction_off_waits_and_turning_it_on_clears_the_wait ... ok
+test test::init::delay_below_minimum_is_rejected - should panic ... ok
+test test::events::restriction_and_recipient_events ... ok
+test test::init::duplicate_recipients_are_rejected - should panic ... ok
+test test::init::negative_daily_limit_is_rejected - should panic ... ok
+test test::init::tx_limit_above_daily_limit_is_rejected - should panic ... ok
+test test::init::zero_tx_limit_is_rejected - should panic ... ok
+test test::init::too_many_recipients_are_rejected - should panic ... ok
+test test::init::full_recipient_list_is_accepted ... ok
+test test::init::recipients_given_at_creation_are_active_immediately ... ok
+test test::limits::first_failing_rule_is_reported ... ok
+test test::limits::invalid_limit_updates_are_rejected ... ok
+test test::limits::payment_exactly_at_limit_is_allowed_and_one_unit_above_is_rejected ... ok
+test test::init::delay_bounds_are_accepted ... ok
+test test::limits::lowering_limits_applies_to_the_next_payment ... ok
+test test::props::overflow_is_reported_not_wrapped ... ok
+test test::limits::payment_above_balance_is_rejected ... ok
+test test::limits::payment_to_the_vault_itself_is_rejected ... ok
+test test::props::reset_is_exactly_at_utc_midnight ... ok
+test test::limits::zero_and_negative_amounts_are_rejected ... ok
+test test::limits::payment_within_limit_is_allowed_and_above_limit_is_rejected ... ok
+test test::limits::smallest_unit_can_be_sent ... ok
+test test::recipients::approved_recipient_is_paid_and_unapproved_is_rejected ... ok
+test test::recipients::recipient_list_cannot_grow_past_its_cap ... ok
+test test::recipients::recipient_list_errors ... ok
+test test::vectors::shared_policy_vectors ... ok
+test test::recipients::approved_recipient_is_still_subject_to_limits ... ok
+test test::recipients::restriction_with_no_recipients_blocks_every_payment ... ok
+test test::recipients::removed_recipient_is_rejected_immediately ... ok
+test test::recipients::restriction_off_allows_any_recipient_but_keeps_the_limits ... ok
+test test::props::daily_and_per_payment_limits_always_hold ... ok
+test test::recipients::turning_the_restriction_on_takes_effect_immediately ... ok
+test test::props::limits_never_rise_sooner_than_the_delay ... ok
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.31s
