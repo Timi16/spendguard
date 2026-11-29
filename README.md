@@ -4,7 +4,7 @@ The wallet that knows when to say no.
 
 SpendGuard is a smart wallet for USDC on Stellar Testnet. You set your limits once. Every payment has to pass them, even one made with a stolen key, because the rules are checked by a contract and not by this website.
 
-Live app: https://web-v88a-ashy.vercel.app
+Live app: https://usespendguard.xyz
 
 ## The rules
 
@@ -22,6 +22,17 @@ Live app: https://web-v88a-ashy.vercel.app
 - It can't recover a stolen key or send alerts.
 - A thief could spend one day's limit just before midnight UTC and another just after.
 - It runs on Testnet, has no real money in it, and has not had an outside audit.
+
+## Proof
+
+| | |
+|---|---|
+| Every requirement with its transactions | [docs/EVIDENCE.md](docs/EVIDENCE.md) |
+| Demo video and screenshots | [docs/evidence](docs/evidence) |
+| Test results | [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) |
+| Limits, daily calculation, UTC reset, recipients | [docs/POLICIES.md](docs/POLICIES.md) |
+| Architecture and authorization | [docs/AUTHORIZATION.md](docs/AUTHORIZATION.md) |
+| Setup and deployment | [docs/SETUP.md](docs/SETUP.md) |
 
 ## How it is built
 
