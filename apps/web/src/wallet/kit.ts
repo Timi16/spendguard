@@ -21,6 +21,9 @@ export const MAINNET_ONLY_WALLETS: Record<string, string> = { metamask: "MetaMas
 
 let loading: Promise<{ kit: Kit; types: KitTypes }> | null = null;
 
+/** True once something has asked for the kit. */
+export const kitRequested = () => loading !== null;
+
 export function loadKit(): Promise<{ kit: Kit; types: KitTypes }> {
   loading ??= import("../polyfills")
     .then(() =>

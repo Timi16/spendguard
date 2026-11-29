@@ -11,8 +11,6 @@ export type WalletProblem = "mainnet-only" | "wrong-network";
 export interface WalletContextValue {
   /** The signer's public key (G…), or null when no wallet is connected. */
   address: string | null;
-  /** True until the app has checked for a connection from an earlier visit. */
-  restoring: boolean;
   /** The connected wallet's name as the wallet picker shows it (e.g. "Varial"). */
   walletName: string | null;
   problem: WalletProblem | null;

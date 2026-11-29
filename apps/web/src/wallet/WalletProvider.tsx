@@ -16,7 +16,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 
 import { NETWORK } from "../config/network";
 import { WalletContext, type WalletProblem } from "./context";
-import { loadKit, MAINNET_ONLY_WALLETS, rememberedAddress, rememberedWalletId } from "./kit";
+import { kitRequested, loadKit, MAINNET_ONLY_WALLETS, rememberedAddress, rememberedWalletId } from "./kit";
 
 async function readNetwork(): Promise<string | null> {
   try {
@@ -46,7 +46,6 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   // A connection from an earlier visit is known straight away, without
   // loading the kit, so the landing page stays light.
   const [address, setAddress] = useState<string | null>(rememberedAddress);
-  const [restoring, setRestoring] = useState(() => rememberedAddress() !== null);
   const [walletId, setWalletId] = useState<string | null>(rememberedWalletId);
   const [walletName, setWalletName] = useState<string | null>(null);
   const [walletPassphrase, setWalletPassphrase] = useState<string | null>(null);
@@ -58,7 +57,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     let alive = true;
     let offState: (() => void) | undefined;
     let offDisconnect: (() => void) | undefined;
-    void loadKit().then(async ({ kit, types }) => {
+    // On a fresh visit the app is shown first. The wallet library is large, and
+    // reading the vault doesn't need it.
+    const ready = kitRequested() ? Promise.resolve() : new Promise((resolve) => setTimeout(resolve, 1500));
+    void ready.then(() => (alive ? loadKit() : new Promise<never>(() => {}))).then(async ({ kit, types }) => {
       if (!alive) return;
       offState = kit.on(types.KitEventType.STATE_UPDATED, (event) => setAddress(event.payload.address ?? null));
       offDisconnect = kit.on(types.KitEventType.DISCONNECT, () => setAddress(null));
@@ -68,12 +70,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         setWalletId(wallet.id);
         setWalletName(wallet.name);
         setWalletPassphrase(passphrase);
-        setRestoring(false);
       }
     }).catch(() => {
       // The wallet library didn't load. The address is still known; signing
       // will try to load it again when needed.
-      if (alive) setRestoring(false);
     });
     return () => {
       alive = false;
@@ -130,7 +130,6 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     setWalletId(null);
     setWalletName(null);
     setWalletPassphrase(null);
-    setRestoring(false);
   }, []);
 
   const sign = useCallback(
@@ -146,8 +145,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ address, restoring, walletName, problem, connect, disconnect, recheckNetwork, sign }),
-    [address, restoring, walletName, problem, connect, disconnect, recheckNetwork, sign],
+    () => ({ address, walletName, problem, connect, disconnect, recheckNetwork, sign }),
+    [address, walletName, problem, connect, disconnect, recheckNetwork, sign],
   );
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
 }
