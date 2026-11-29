@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { decodeErrorText, errorName, errorSummary } from "./errors";
+import { NETWORK } from "../config/network";
+import { contractError, decodeErrorText, errorName, errorSummary } from "./errors";
 
 // The first text is what Stellar RPC returned for a real rejected simulation.
 const REAL_SIMULATION_ERROR = `HostError: Error(Contract, #2)
@@ -69,5 +70,13 @@ Event log (newest first):
     const raw = `HostError: Error(Contract, #13)
    0: [Diagnostic Event] contract:${VAULT}, topics:[error, Error(Contract, #13)], data:"x"`;
     expect(decodeErrorText(raw)).toEqual({ kind: "contract", code: 13, name: "NothingPending" });
+  });
+});
+
+describe("the factory's own errors", () => {
+  it("are not mistaken for the vault's", () => {
+    expect(contractError(1, NETWORK.factory)).toEqual({ kind: "contract", code: 1, name: "WalletExists" });
+    expect(contractError(1)).toEqual({ kind: "contract", code: 1, name: "InvalidAmount" });
+    expect(errorSummary(contractError(1, NETWORK.factory))).toBe("this wallet already has a vault");
   });
 });

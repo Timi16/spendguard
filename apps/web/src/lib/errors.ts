@@ -55,10 +55,16 @@ export type ChainError =
   /** Anything we could not match. `raw` is shown so it can be reported. */
   | { kind: "unknown"; raw: string };
 
-/** Builds the error for a code raised by `contractId` (vault unless it is the token). */
+/** Errors of the factory, from contracts/factory/src/lib.rs. */
+export const FACTORY_ERRORS: Record<number, string> = { 1: "WalletExists" };
+
+/** Builds the error for a code raised by `contractId` (vault unless it is the token or the factory). */
 export function contractError(code: number, contractId?: string): ChainError {
   if (contractId && contractId === NETWORK.usdc) {
     return { kind: "token", code, name: TOKEN_ERRORS[code] ?? `TokenError${code}` };
+  }
+  if (contractId && contractId === NETWORK.factory && FACTORY_ERRORS[code]) {
+    return { kind: "contract", code, name: FACTORY_ERRORS[code] };
   }
   return { kind: "contract", code, name: CONTRACT_ERRORS[code] ?? `Error${code}` };
 }
@@ -129,6 +135,8 @@ export function errorSummary(error: ChainError): string {
       return "nothing to cancel";
     case "InvalidDelay":
       return "delay is outside the allowed range";
+    case "WalletExists":
+      return "this wallet already has a vault";
     case "NotAuthorized":
       return "not signed by the vault's owner";
     default:
