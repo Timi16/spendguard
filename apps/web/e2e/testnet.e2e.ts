@@ -35,7 +35,8 @@ const friendKey = Keypair.random();
 const friend = friendKey.publicKey();
 /** An account that exists but has no USDC trustline. */
 const noTrustline = Keypair.random();
-const DELAY = 60n;
+/** Long enough that a slow network can't let a change mature before the test cancels it. */
+const DELAY = 150n;
 
 const signerFor = (kp: Keypair): Signer => async (xdr) => {
   const tx = TransactionBuilder.fromXDR(xdr, NETWORK.passphrase);
