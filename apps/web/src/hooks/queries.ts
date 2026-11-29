@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 
 import { fetchUsdcBalance, fetchVaultAddress, fetchVaultState } from "../lib/chain";
 import { accountExists, hasUsdcTrustline } from "../lib/classic";
-import { loadHistory } from "../lib/history";
+import { loadHistory, rememberedHistory } from "../lib/history";
+import { rememberedVault, rememberVault } from "../lib/vaultCache";
 
 export const keys = {
   vault: (owner: string | null) => ["vault", owner] as const,
@@ -15,9 +16,17 @@ export const keys = {
 export function useVaultAddress(owner: string | null) {
   return useQuery({
     queryKey: keys.vault(owner),
-    queryFn: () => fetchVaultAddress(owner!),
+    queryFn: async () => {
+      const vault = await fetchVaultAddress(owner!);
+      rememberVault(owner!, vault);
+      return vault;
+    },
     enabled: Boolean(owner),
     staleTime: 60_000,
+    // An owner's vault never moves, so the one found last time is used at once
+    // while the factory is asked again.
+    initialData: () => (owner ? rememberedVault(owner) : undefined),
+    initialDataUpdatedAt: 0,
   });
 }
 
@@ -36,6 +45,7 @@ export function useHistory(vault: string | null) {
     queryKey: keys.history(vault),
     queryFn: () => loadHistory(vault!),
     enabled: Boolean(vault),
+    placeholderData: () => (vault ? rememberedHistory(vault) : undefined),
     refetchInterval: 30_000,
   });
 }
