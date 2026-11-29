@@ -7,6 +7,7 @@ import { NETWORK, contractUrl } from "../config/network";
 import { Gate } from "../landing/Gate";
 import { makeStickers } from "../landing/stickers";
 import { Theft } from "../landing/Theft";
+import { warmPath } from "../routes";
 import { useWallet } from "../wallet/context";
 
 const CODE = "https://github.com/Timi16/spendguard";
@@ -15,7 +16,7 @@ function Connect({ className = "btn primary", fresh = "Connect wallet", back = "
   const { address, connect } = useWallet();
   const navigate = useNavigate();
   return (
-    <button type="button" className={className} onClick={() => void (async () => { if (address ?? (await connect())) navigate("/app"); })()}>
+    <button type="button" className={className} onPointerEnter={() => warmPath("/app")} onFocus={() => warmPath("/app")} onClick={() => void (async () => { if (address ?? (await connect())) navigate("/app"); })()}>
       {address ? back : fresh}
     </button>
   );
