@@ -8,7 +8,9 @@
     "build": "pnpm -C apps/web build",
     "test": "make test && pnpm -C apps/web test",
     "test:e2e": "pnpm -C apps/web e2e",
-    "gen": "stellar contract build && pnpm -C apps/web gen"
+    "gen": "stellar contract build && pnpm -C apps/web gen",
+    "evidence": "pnpm -C apps/web evidence",
+    "evidence:reset": "pnpm -C apps/web evidence:reset"
   },
   "packageManager": "pnpm@12.8.1"
 }

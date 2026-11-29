@@ -11,7 +11,9 @@
     "test": "vitest run",
     "gen": "node scripts/gen-contracts.mjs",
     "e2e": "vitest run --config vitest.e2e.config.ts",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "evidence": "vitest run --config vitest.evidence.config.ts evidence/testnet.evidence.ts && node evidence/write-doc.mjs",
+    "evidence:reset": "vitest run --config vitest.evidence.config.ts evidence/utc-reset.evidence.ts && node evidence/write-doc.mjs"
   },
   "dependencies": {
     "@creit.tech/stellar-wallets-kit": "2.8.0",

@@ -1,0 +1,39 @@
+{
+  "vault": "CDELVQRJJCSRLWGNZWYZOV7FFXJMRDNBQCRHVPEWEJ52PADTDHXCAMBC",
+  "payments": [
+    {
+      "at": "2026-11-27T15:49:04Z",
+      "ledger": 5954180,
+      "hash": "168535984c4f62160976cf6745aafa05068f2e8c6a1f4d2cb3e6a7e5e85fe7eb",
+      "link": "https://stellar.expert/explorer/testnet/tx/168535984c4f62160976cf6745aafa05068f2e8c6a1f4d2cb3e6a7e5e85fe7eb",
+      "amount": "30.00",
+      "recordedSpentThatDay": "30.00",
+      "utcDay": 20784
+    },
+    {
+      "at": "2026-11-27T15:49:14Z",
+      "ledger": 5954182,
+      "hash": "6f17aa907ac1adbfd17999fd7e029088ff97ddfda252dde34ef3b4b0dffe5259",
+      "link": "https://stellar.expert/explorer/testnet/tx/6f17aa907ac1adbfd17999fd7e029088ff97ddfda252dde34ef3b4b0dffe5259",
+      "amount": "50.00",
+      "recordedSpentThatDay": "80.00",
+      "utcDay": 20784
+    },
+    {
+      "at": "2026-11-27T15:51:09Z",
+      "ledger": 5954205,
+      "hash": "e7bc69b3d4b3c1480bbc87f0ec0689904b40bed0613e8257db99f6e9a50c365b",
+      "link": "https://stellar.expert/explorer/testnet/tx/e7bc69b3d4b3c1480bbc87f0ec0689904b40bed0613e8257db99f6e9a50c365b",
+      "amount": "40.00",
+      "recordedSpentThatDay": "120.00",
+      "utcDay": 20784
+    }
+  ],
+  "readLater": {
+    "ledgerTime": "2026-11-29T14:34:35.000Z",
+    "utcDay": 20786,
+    "spentToday": "0.00",
+    "remainingToday": "300.00",
+    "dailyLimit": "300.00"
+  }
+}
