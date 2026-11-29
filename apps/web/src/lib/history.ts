@@ -7,6 +7,7 @@ import { rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { NETWORK } from "../config/network";
 import { addressVal, server, withRetry } from "./chain";
 import { type ChainError, errorName } from "./errors";
+import { type CachedHistory, ledgerWindows, mergeRows, readCache, writeCache } from "./historyCache";
 import { type JournalEntry, journalFor } from "./journal";
 import { lookupTransaction } from "./tx";
 
@@ -66,6 +67,9 @@ export interface History {
 const sym = (name: string) => xdr.ScVal.scvSymbol(name).toXDR("base64");
 const PAGE = 200;
 const MAX_PAGES = 30;
+/** How many ledgers the server looks through in one request. */
+const SCAN = 10_000;
+const OVERLAP = 20;
 
 function eventName(event: rpc.Api.EventResponse): string {
   try {
@@ -155,9 +159,38 @@ function settleScheduled(rows: HistoryRow[], now: number): void {
   });
 }
 
-async function chainRows(vault: string): Promise<{ rows: HistoryRow[]; availableSince: number | undefined }> {
+/** Reads one range of ledgers, following the cursor if a page is full. */
+async function readWindow(filters: rpc.Api.EventFilter[], vault: string, start: number, end: number | undefined): Promise<{ rows: HistoryRow[]; latest: number; oldestAt: number | undefined }> {
+  const rows: HistoryRow[] = [];
+  let cursor: string | undefined;
+  let latest = 0;
+  let oldestAt: number | undefined;
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const res = await withRetry(() =>
+      server.getEvents(
+        cursor
+          ? { filters, cursor, limit: PAGE }
+          : { filters, startLedger: start, ...(end === undefined ? {} : { endLedger: end + 1 }), limit: PAGE },
+      ),
+    );
+    latest = res.latestLedger;
+    oldestAt ??= res.oldestLedgerCloseTime ? Number(res.oldestLedgerCloseTime) : undefined;
+    for (const event of res.events) {
+      const row = toRow(event, vault);
+      if (row) rows.push(row);
+    }
+    // A page that is not full means the whole range was scanned.
+    if (res.events.length < PAGE || !res.cursor || res.cursor === cursor) break;
+    cursor = res.cursor;
+  }
+  return { rows, latest, oldestAt };
+}
+
+async function chainRows(vault: string): Promise<CachedHistory> {
   const health = await withRetry(() => server.getHealth());
-  const startLedger = Math.max(health.oldestLedger + 1, NETWORK.deployedAtLedger);
+  const known = readCache(vault);
+  const oldest = Math.max(health.oldestLedger + 1, NETWORK.deployedAtLedger);
+  const from = Math.max(oldest, known ? known.upTo + 1 : 0);
   const filters: rpc.Api.EventFilter[] = [
     { type: "contract", contractIds: [vault] },
     {
@@ -166,27 +199,31 @@ async function chainRows(vault: string): Promise<{ rows: HistoryRow[]; available
       topics: [[sym("transfer"), "*", addressVal(vault).toXDR("base64"), "**"]],
     },
   ];
+  // The server scans a bounded range per request, so the ranges are read side
+  // by side. The last one is open-ended, to include the newest ledgers.
+  const windows = ledgerWindows(from, Math.max(from, health.latestLedger), SCAN);
+  const parts = await Promise.all(
+    windows.map((w, i) => readWindow(filters, vault, w.start, i === windows.length - 1 ? undefined : w.end)),
+  );
+  const last = parts[parts.length - 1];
+  const result: CachedHistory = {
+    rows: mergeRows(known?.rows ?? [], ...parts.map((p) => p.rows)),
+    // The servers behind the address can be a few ledgers apart, so the newest
+    // ledgers are always read again.
+    upTo: Math.max(from - 1, last.latest - OVERLAP),
+    availableSince: parts[0].oldestAt,
+  };
+  writeCache(vault, result);
+  return result;
+}
 
-  const rows: HistoryRow[] = [];
-  let cursor: string | undefined;
-  let availableSince: number | undefined;
-  for (let page = 0; page < MAX_PAGES; page++) {
-    const res = await withRetry(() =>
-      server.getEvents(cursor ? { filters, cursor, limit: PAGE } : { filters, startLedger, limit: PAGE }),
-    );
-    if (page === 0 && res.oldestLedgerCloseTime) availableSince = Number(res.oldestLedgerCloseTime);
-    for (const event of res.events) {
-      const row = toRow(event, vault);
-      if (row) rows.push(row);
-    }
-    // The server scans a bounded range per request and hands back a cursor to
-    // continue from. An unchanged cursor means it has reached the latest ledger.
-    if (!res.cursor || res.cursor === cursor) break;
-    cursor = res.cursor;
-    const cursorLedger = Number(BigInt(res.cursor.split("-")[0]) >> 32n);
-    if (cursorLedger >= res.latestLedger) break;
-  }
-  return { rows, availableSince };
+/** What this browser already knows, for showing straight away. */
+export function rememberedHistory(vault: string): History | undefined {
+  const known = readCache(vault);
+  if (!known || known.rows.length === 0) return undefined;
+  const rows = known.rows.map((r) => ({ ...r })).sort((a, b) => a.at - b.at || a.key.localeCompare(b.key));
+  settleScheduled(rows, Math.floor(Date.now() / 1000));
+  return { rows: rows.reverse(), availableSince: known.availableSince };
 }
 
 /** How long after submission a transaction can still land (its window plus margin). */
@@ -229,7 +266,8 @@ async function journalRow(
 }
 
 export async function loadHistory(vault: string): Promise<History> {
-  const { rows, availableSince } = await chainRows(vault);
+  const { rows: raw, availableSince } = await chainRows(vault);
+  const rows = raw.map((r) => ({ ...r }));
   rows.sort((a, b) => a.at - b.at || a.key.localeCompare(b.key));
   settleScheduled(rows, Math.floor(Date.now() / 1000));
 
